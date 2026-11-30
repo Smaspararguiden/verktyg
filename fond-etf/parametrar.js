@@ -58,22 +58,29 @@ export const parametrar = {
     beskrivning: "Exempel på belopp som köps vid start och säljs vid slutet",
     kalla: "Exempel",
   },
+  // The example compares Avanza Global with Lysa Global Equity UCITS ETF.
   fondAvgift: {
-    varde: 0.002,
+    varde: 0.001,
     enhet: "per år",
-    beskrivning: "Exempel på fondens årliga avgift",
-    kalla: "Exempel, ingen särskild fond",
+    beskrivning: "Exempel på fondens årliga avgift: Avanza Global",
+    kalla: "Avanza Global, total avgift 0,10 % (ISK-guiden, Avanza Global 2026)",
   },
   etfAvgift: {
-    varde: 0.0007,
+    varde: 0.0006,
     enhet: "per år",
-    beskrivning: "Exempel på ETF:ens årliga avgift",
-    kalla: "Exempel, ingen särskild ETF",
+    beskrivning: "Exempel på ETF:ens årliga avgift: Lysa Global Equity UCITS ETF, förvaltningsavgift 0,05 % plus uppskattade transaktionskostnader 0,01 %",
+    kalla: "Lysa Fonder, faktablad för Lysa Global Equity UCITS ETF A, upprättat 30 april 2026. Avanza och Nordnet anger också 0,06 %",
   },
   spread: {
-    varde: 0.002,
+    varde: 0.001,
     enhet: "av beloppet",
     beskrivning: "Exempel på spread: skillnaden mellan köp- och säljkurs. Halva spreaden betalas vid köp och halva vid försäljning",
-    kalla: "Exempel, ingen särskild ETF",
+    kalla: "Lysa Global Equity UCITS ETF i Avanzas orderbok 27 november 2026: köp 100,45 och sälj 100,55 kr, både förmiddag och eftermiddag",
+  },
+  handlasISek: {
+    varde: true,
+    enhet: "ja/nej",
+    beskrivning: "Om rutan Handlas i SEK är ikryssad när sidan öppnas",
+    kalla: "Lysa Global Equity UCITS ETF är noterad på Nasdaq Stockholm i kronor",
   },
 };
