@@ -52,6 +52,12 @@ export const parametrar = {
     beskrivning: "Hur länge innehavet räknas som längst",
     kalla: "Antagande (Småspararguiden)",
   },
+  jamforelseAr: {
+    varde: 10,
+    enhet: "år",
+    beskrivning: "Efter hur många år texten ovanför tabellen visar vad du tjänar eller förlorar på ETF:en",
+    kalla: "Antagande (Småspararguiden)",
+  },
   belopp: {
     varde: 100000,
     enhet: "kr",

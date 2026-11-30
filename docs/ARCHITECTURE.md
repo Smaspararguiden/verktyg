@@ -177,14 +177,17 @@ pluginen. Samma uppdelning som de andra verktygen: `parametrar.js`,
 valutavaxling, handlasISek }`. Den returnerar ETF:ens engångskostnader
 (`engangskostnader()`: courtage, halva spreaden och växling, vid köp och vid
 försäljning), en rad per år med den genomsnittliga årliga kostnaden och den
-totala kostnaden i kronor för båda, och `brytpunkt`: det första hela året då
+totala kostnaden i kronor för båda, `etfVinst` (vad ETF:en har tjänat eller,
+om talet är negativt, förlorat mot fonden till och med det året) och
+`brytpunkt`: det första hela året då
 ETF:en är billigast, eller `null` om den aldrig blir det. Courtaget för en
 affär är `courtage(klass, belopp)`, procenten av beloppet men minst
 minimiavgiften. En fast avgift är procent 0 med avgiften som minimum.
 
 Courtageklasserna ligger i parameterfilen. `visning.js` ritar formuläret,
 ett linjediagram i SVG med en siktlinje och en ruta som visar det år
-muspekaren är över, en tabell med engångskostnaderna, en tabell år för år
+muspekaren är över, en mening om vad ETF:en tjänar eller förlorar efter
+parameterfilens `jamforelseAr`, en tabell med engångskostnaderna, en tabell år för år
 och "Så har vi räknat". Diagrammet ritas i rutans egen bredd, så att texten
 behåller sin storlek på mobilen, och ritas om när bredden ändras. Inget skickas
 från sidan.

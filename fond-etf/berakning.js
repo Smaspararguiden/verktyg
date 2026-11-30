@@ -45,7 +45,8 @@ export function brytpunkt(indata, engangTotalt) {
 // indata: { belopp, fondAvgift, etfAvgift, courtage: { procent, minimum },
 // spread, valutavaxling, handlasISek }. Returns the one-time costs, a row per
 // year with the average yearly cost as a share and the total cost in kronor
-// for both, and the break-even year.
+// for both, and the break-even year. etfVinst is what choosing the ETF has
+// gained (or, if negative, lost) against the fund by the end of that year.
 export function berakna(parametrar, indata) {
   const engang = engangskostnader(indata);
   const { belopp } = indata;
@@ -57,6 +58,7 @@ export function berakna(parametrar, indata) {
       ar: t,
       fondKronor,
       etfKronor,
+      etfVinst: fondKronor - etfKronor,
       fond: fondKronor / (belopp * t),
       etf: etfKronor / (belopp * t),
     });
