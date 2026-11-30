@@ -70,7 +70,7 @@ rot.innerHTML = `
         </label>
         <p class="hjalp">Skillnaden mellan köp- och säljkurs. Halva betalar du när du köper, halva när du säljer.</p>
         <label class="kryss">
-          <input type="checkbox" name="handlasISek">
+          <input type="checkbox" name="handlasISek"${p.handlasISek.varde ? " checked" : ""}>
           Handlas i SEK
         </label>
         <label data-vaxling>Valutaväxling (% per växling)
@@ -351,6 +351,7 @@ function formateraVarde(post) {
   if (post === p.standardCourtage) {
     return html(p.courtageklasser.varde.find((k) => k.id === post.varde).namn);
   }
+  if (typeof post.varde === "boolean") return post.varde ? "Ja" : "Nej";
   if (post.enhet === "kr") return html(kronor(post.varde));
   if (post.enhet === "år") return html(`${post.varde} år`);
   return html(`${procent(post.varde, 3)} ${post.enhet}`);

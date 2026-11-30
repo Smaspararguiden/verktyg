@@ -90,4 +90,22 @@ test("parameterfilen: standardklassen finns och varje klass är rimlig", () => {
   for (const post of Object.values(parametrar)) {
     assert.ok(post.beskrivning && post.kalla, "varje värde har beskrivning och källa");
   }
+  assert.equal(typeof parametrar.handlasISek.varde, "boolean");
+});
+
+test("exemplet: Avanza Global mot Lysas ETF med Avanza Mini och 100 000 kr", () => {
+  // Mini: 250 kr courtage each way, half of 0.10 % spread each way, no
+  // exchange fee. The ETF saves 0.04 % = 40 kr a year, so 600 kr takes 15 years.
+  const p = parametrar;
+  const { engang, brytpunkt } = berakna(p, {
+    belopp: p.belopp.varde,
+    fondAvgift: p.fondAvgift.varde,
+    etfAvgift: p.etfAvgift.varde,
+    courtage: klass(p.standardCourtage.varde),
+    spread: p.spread.varde,
+    valutavaxling: p.handlasISek.varde ? 0 : p.valutavaxling.varde,
+    handlasISek: p.handlasISek.varde,
+  });
+  narall(engang.totalt, 600);
+  assert.equal(brytpunkt, 15);
 });
