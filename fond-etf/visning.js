@@ -94,6 +94,7 @@ rot.innerHTML = `
     <div class="diagram" data-diagram></div>
     <p class="hjalp">Alla kostnader under innehavstiden delade med antalet år, som andel av beloppet.
       Håll muspekaren över diagrammet för att se ett visst år.</p>
+    <p class="slutsats" data-vinst></p>
 
     <h3>ETF:ens kostnader vid köp och försäljning</h3>
     <div class="tabell" data-engang></div>
@@ -178,6 +179,18 @@ function slutsats(resultat) {
   if (ar === 1) return "ETF:en är billigare än fonden redan första året.";
   if (ar > horisont) return `Fonden är billigare i alla ${horisont} år. Med de här siffrorna blir ETF:en billigare först efter ${ar} år.`;
   return `Fonden är billigare om du säljer inom ${ar - 1} år. Behåller du ETF:en i ${ar} år eller längre är den billigare.`;
+}
+
+// What the ETF gains or loses against the fund after the parameter file's
+// number of years, in kronor and as a share of the amount.
+function vinstText(resultat, belopp) {
+  const t = Math.min(p.jamforelseAr.varde, resultat.ar.length);
+  const v = resultat.ar[t - 1].etfVinst;
+  const summa = `${kronor(Math.abs(v))} (${procent(Math.abs(v) / belopp, 2)})`;
+  if (Math.round(v) === 0) return `Efter ${t} år går ETF:en och fonden jämnt ut.`;
+  return v > 0
+    ? `Efter ${t} år har du tjänat ${summa} på att välja ETF:en i stället för fonden.`
+    : `Efter ${t} år har du förlorat ${summa} på att välja ETF:en i stället för fonden.`;
 }
 
 // A round step for the y axis that gives about five gridlines.
@@ -337,6 +350,7 @@ function uppdatera() {
   anpassaStorlek(behallare);
   behallare.innerHTML = diagram(r.ar);
   kopplaHovring(behallare, r.ar);
+  rot.querySelector("[data-vinst]").textContent = vinstText(r, indata.belopp);
   rot.querySelector("[data-engang]").innerHTML = engangTabell(r.engang, indata.belopp);
   rot.querySelector("[data-ar]").innerHTML = arTabell(r.ar, r.brytpunkt);
 }

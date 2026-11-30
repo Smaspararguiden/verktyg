@@ -109,3 +109,12 @@ test("exemplet: Avanza Global mot Lysas ETF med Avanza Mini och 100 000 kr", () 
   narall(engang.totalt, 600);
   assert.equal(brytpunkt, 15);
 });
+
+test("vinst med ETF:en: lägre avgift minus köp- och säljkostnaden", () => {
+  // grund(): 0.13 % lower fee on 100 000 kr is 130 kr a year; one-time 1 200 kr.
+  const { ar } = berakna(parametrar, grund());
+  narall(ar[0].etfVinst, 130 - 1200);
+  narall(ar[9].etfVinst, 1300 - 1200);
+  assert.ok(parametrar.jamforelseAr.varde >= 1);
+  assert.ok(parametrar.jamforelseAr.varde <= parametrar.antalAr.varde);
+});
