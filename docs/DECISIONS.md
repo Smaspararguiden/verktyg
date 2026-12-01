@@ -592,6 +592,9 @@ En fond och en ETF jämförs, över 30 år. Verktyget visas bara på GitHub Page
 till att börja med och ligger inte i pluginen. Kortkoden kommer när det ska
 upp på sajten.
 
+Ersatt av 46: verktyget räknar med avkastning, och ETF:ens säljkostnader tas på
+vad den är värd när den säljs.
+
 ## 44. ISK eller depå: ISK-skatten är en parameter (2026-11-28)
 
 Simulatorn räknar inte längre fram ISK-skatten från statslåneräntan, utan
@@ -614,3 +617,26 @@ vinstskatten högst 0,8 × 30 % = 24 % av värdet.
 Med 100 000 kr, 8 % och 100 % aktier på båda kontona går depån om ISK efter 29
 år i stället för 33. Regeln är alltid på och har inget val på sidan: ingen som
 säljer har skäl att låta bli. Andelen 20 % står i parameterfilen.
+
+## 46. Fond eller ETF: räknar med avkastning (2026-12-01)
+
+Ersätter 43. Fonden och ETF:en växer med samma avkastning varje år, 5 % som
+exempel: aktiemarknadens avkastning efter inflation och ISK-skatt, före
+fondernas avgifter. Besökaren kan ändra den i fältet "Avkastning minus
+ISK-skatt", och värdet står i parameterfilen.
+
+Med noll avkastning gick det inte att visa vad fonden och ETF:en är värda år
+för år, och Andreas ville se just det: värdet om ETF:en säljs, skillnaden mot
+fonden och alla avgifter som har betalats. Med avkastning tas den årliga
+avgiften på ett växande belopp, och courtage, spread och växling vid
+försäljningen tas på vad ETF:en är värd då. Det flyttar brytpunkten något
+senare. För exemplet med Avanza Global, Lysas ETF och Avanza Mini blir den år
+16 i stället för år 15. Samma sak syntes i kalkylarket som jourartikeln om
+ETF:er bygger på.
+
+Hela sidan räknar på samma sätt, så att tabellen, diagrammet, slutsatsen och
+meningen om vad ETF:en ger efter tio år inte säger emot varandra. Diagrammet
+visar fortfarande den genomsnittliga årliga kostnaden, nu som hur mycket lägre
+avkastningen har blivit per år på grund av kostnaderna, med ETF:en såld det
+året. Med noll avkastning blir det nästan samma tal som förut. Avgifterna dras
+på värdet i början av varje år.
