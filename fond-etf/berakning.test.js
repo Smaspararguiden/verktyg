@@ -2,16 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { parametrar } from "./parametrar.js";
-import { berakna, brytpunkt, courtage, engangskostnader } from "./berakning.js";
+import { affarskostnader, arligKostnad, berakna, courtage } from "./berakning.js";
 
 const narall = (a, b, tolerans = 1e-9) =>
   assert.ok(Math.abs(a - b) <= tolerans, `${a} är inte nära ${b}`);
 
 const klass = (id) => parametrar.courtageklasser.varde.find((k) => k.id === id);
 
-// 100 000 kr in Avanza Mini, traded in a foreign currency.
+// 100 000 kr in Avanza Mini, traded in a foreign currency, with zero return.
 const grund = (andra = {}) => ({
   belopp: 100000,
+  avkastning: 0,
   fondAvgift: 0.002,
   etfAvgift: 0.0007,
   courtage: klass("avanza-mini"),
@@ -29,53 +30,54 @@ test("courtage: procent av beloppet, men minst minimiavgiften", () => {
   narall(courtage(klass("avanza-fast"), 1000000), 450);
 });
 
-test("engångskostnader: courtage och växling vid köp och sälj, halva spreaden vid varje", () => {
-  const e = engangskostnader(grund());
-  narall(e.courtageKop, 250);
-  narall(e.courtageSalj, 250);
-  narall(e.spreadKop, 100);
-  narall(e.spreadSalj, 100);
-  narall(e.vaxlingKop, 250);
-  narall(e.vaxlingSalj, 250);
-  narall(e.totalt, 1200);
+test("affärskostnader: courtage, halva spreaden och växling", () => {
+  const k = affarskostnader(grund(), 100000);
+  narall(k.courtage, 250);
+  narall(k.spread, 100);
+  narall(k.vaxling, 250);
+  narall(k.totalt, 600);
+  const sek = affarskostnader(grund({ handlasISek: true }), 100000);
+  assert.equal(sek.vaxling, 0);
+  narall(sek.totalt, 350);
 });
 
-test("handlas i SEK: ingen valutaväxling", () => {
-  const e = engangskostnader(grund({ handlasISek: true }));
-  assert.equal(e.vaxlingKop, 0);
-  assert.equal(e.vaxlingSalj, 0);
-  narall(e.totalt, 700);
-});
-
-test("genomsnittlig årlig kostnad: engångskostnaderna slås ut över åren", () => {
-  const { ar } = berakna(parametrar, grund());
+test("utan avkastning: avgifterna dras på värdet i början av året", () => {
+  const { kop, ar } = berakna(parametrar, grund());
   assert.equal(ar.length, parametrar.antalAr.varde);
-  narall(ar[0].etf, 0.0007 + 1200 / 100000);
-  narall(ar[9].etf, 0.0007 + 1200 / 100000 / 10);
-  narall(ar[9].etfKronor, 70 * 10 + 1200);
-  // The fund costs its fee every year, whatever the horizon.
-  for (const r of ar) narall(r.fond, 0.002);
-  narall(ar[29].fondKronor, 200 * 30);
+  narall(kop.totalt, 600);
+  narall(ar[0].fond, 100000 * (1 - 0.002));
+  narall(ar[9].fond, 100000 * (1 - 0.002) ** 10);
+  const etf = 99400 * (1 - 0.0007);
+  narall(ar[0].etfBehall, etf);
+  // Selling costs are taken on the value at the time of the sale.
+  narall(ar[0].salj.courtage, 0.0025 * etf);
+  narall(ar[0].etfSald, etf * (1 - 0.0025 - 0.001 - 0.0025));
+  narall(ar[0].skillnad, ar[0].etfSald - ar[0].fond);
+  narall(ar[0].avgifterFond, 200);
+  narall(ar[0].avgifterEtf, 600 + 99400 * 0.0007 + ar[0].salj.totalt);
+  // With zero return the yearly cost is the share lost per year.
+  narall(ar[0].fondKostnad, 0.002);
+  narall(ar[0].etfKostnad, 1 - ar[0].etfSald / 100000);
 });
 
-test("brytpunkt: första hela året då ETF:en är billigast", () => {
-  // 1 200 kr in one-time costs, 130 kr saved per year: 9.2 years.
-  assert.equal(berakna(parametrar, grund()).brytpunkt, 10);
-  const r = berakna(parametrar, grund()).ar;
-  assert.ok(r[8].etf > r[8].fond);
-  assert.ok(r[9].etf <= r[9].fond);
+test("med avkastning: båda växer lika mycket före avgifterna", () => {
+  const { ar } = berakna(parametrar, grund({ avkastning: 0.05 }));
+  narall(ar[0].fond, 100000 * 1.05 - 200);
+  narall(ar[1].fond, ar[0].fond * 1.05 - ar[0].fond * 0.002);
+  narall(ar[0].etfBehall, 99400 * 1.05 - 99400 * 0.0007);
+  narall(arligKostnad(100000 * 1.05 ** 3, 100000, 0.05, 3), 0);
 });
 
-test("brytpunkt: exakt på ett helt år räknas det året", () => {
-  // 65 kr courtage twice is 130 kr, exactly one year of savings.
-  const indata = grund({ courtage: { procent: 0, minimum: 65 }, spread: 0, handlasISek: true });
-  assert.equal(berakna(parametrar, indata).brytpunkt, 1);
+test("brytpunkt: första året då den sålda ETF:en är värd minst lika mycket som fonden", () => {
+  const { ar, brytpunkt } = berakna(parametrar, grund());
+  assert.ok(brytpunkt > 1);
+  assert.ok(ar[brytpunkt - 2].skillnad < 0);
+  assert.ok(ar[brytpunkt - 1].skillnad >= 0);
 });
 
 test("brytpunkt: aldrig om ETF:en har samma eller högre avgift", () => {
-  assert.equal(brytpunkt(grund({ etfAvgift: 0.003 }), 1200), null);
-  assert.equal(brytpunkt(grund({ etfAvgift: 0.002 }), 1200), null);
-  assert.equal(brytpunkt(grund({ etfAvgift: 0.002 }), 0), 1);
+  assert.equal(berakna(parametrar, grund({ etfAvgift: 0.003 })).brytpunkt, null);
+  assert.equal(berakna(parametrar, grund({ etfAvgift: 0.002 })).brytpunkt, null);
 });
 
 test("parameterfilen: standardklassen finns och varje klass är rimlig", () => {
@@ -93,12 +95,13 @@ test("parameterfilen: standardklassen finns och varje klass är rimlig", () => {
   assert.equal(typeof parametrar.handlasISek.varde, "boolean");
 });
 
-test("exemplet: Avanza Global mot Lysas ETF med Avanza Mini och 100 000 kr", () => {
-  // Mini: 250 kr courtage each way, half of 0.10 % spread each way, no
-  // exchange fee. The ETF saves 0.04 % = 40 kr a year, so 600 kr takes 15 years.
+test("exemplet: Avanza Global mot Lysas ETF med Avanza Mini, 100 000 kr och 5 %", () => {
+  // Mini: 250 kr courtage and half of 0.10 % spread at purchase, no exchange
+  // fee. With 5 % a year the sold ETF catches up with the fund in year 16.
   const p = parametrar;
-  const { engang, brytpunkt } = berakna(p, {
+  const { kop, ar, brytpunkt } = berakna(p, {
     belopp: p.belopp.varde,
+    avkastning: p.avkastning.varde,
     fondAvgift: p.fondAvgift.varde,
     etfAvgift: p.etfAvgift.varde,
     courtage: klass(p.standardCourtage.varde),
@@ -106,15 +109,9 @@ test("exemplet: Avanza Global mot Lysas ETF med Avanza Mini och 100 000 kr", () 
     valutavaxling: p.handlasISek.varde ? 0 : p.valutavaxling.varde,
     handlasISek: p.handlasISek.varde,
   });
-  narall(engang.totalt, 600);
-  assert.equal(brytpunkt, 15);
-});
-
-test("vinst med ETF:en: lägre avgift minus köp- och säljkostnaden", () => {
-  // grund(): 0.13 % lower fee on 100 000 kr is 130 kr a year; one-time 1 200 kr.
-  const { ar } = berakna(parametrar, grund());
-  narall(ar[0].etfVinst, 130 - 1200);
-  narall(ar[9].etfVinst, 1300 - 1200);
-  assert.ok(parametrar.jamforelseAr.varde >= 1);
-  assert.ok(parametrar.jamforelseAr.varde <= parametrar.antalAr.varde);
+  narall(kop.totalt, 300);
+  assert.equal(brytpunkt, 16);
+  assert.equal(Math.round(ar[9].skillnad), -354);
+  assert.ok(p.jamforelseAr.varde >= 1);
+  assert.ok(p.jamforelseAr.varde <= p.antalAr.varde);
 });

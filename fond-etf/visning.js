@@ -29,11 +29,17 @@ const valCourtage = p.courtageklasser.varde
 rot.innerHTML = `
   <form autocomplete="off">
     <fieldset>
-      <legend>Belopp</legend>
-      <label>Hur mycket du köper för (kr)
-        <input name="belopp" inputmode="numeric" value="${p.belopp.varde}">
-      </label>
-      <p class="hjalp">Vi räknar som om du köper allt på en gång och säljer allt när du tar ut pengarna.</p>
+      <legend>Belopp och avkastning</legend>
+      <div class="rad">
+        <label>Hur mycket du köper för (kr)
+          <input name="belopp" inputmode="numeric" value="${p.belopp.varde}">
+        </label>
+        <label>Avkastning minus ISK-skatt (% per år)
+          <input name="avkastning" inputmode="decimal" value="${procenttal(p.avkastning.varde)}">
+        </label>
+      </div>
+      <p class="hjalp">Vi räknar som om du köper allt på en gång och säljer allt när du tar ut pengarna.
+        Avkastningen är aktiemarknadens efter inflation och ISK-skatt, före fondernas avgifter, och samma för båda.</p>
     </fieldset>
     <div class="sida-vid-sida">
       <fieldset>
@@ -92,7 +98,7 @@ rot.innerHTML = `
       <span><i class="farg etf"></i>ETF:en</span>
     </div>
     <div class="diagram" data-diagram></div>
-    <p class="hjalp">Alla kostnader under innehavstiden delade med antalet år, som andel av beloppet.
+    <p class="hjalp">Hur mycket lägre avkastningen blir per år på grund av kostnaderna, om du säljer det året.
       Håll muspekaren över diagrammet för att se ett visst år.</p>
     <p class="slutsats" data-vinst></p>
 
@@ -150,10 +156,13 @@ function lasIndata() {
   };
   const belopp = talFran(falt("belopp").value);
   if (!Number.isFinite(belopp) || belopp <= 0) fel.push("beloppet");
+  const avkastning = talFran(falt("avkastning").value) / 100;
+  if (!Number.isFinite(avkastning) || avkastning < -0.5 || avkastning > 0.3) fel.push("avkastningen");
   const handlasISek = falt("handlasISek").checked;
   for (const el of rot.querySelectorAll("[data-vaxling]")) el.hidden = handlasISek;
   const indata = {
     belopp,
+    avkastning,
     fondAvgift: pr("fondAvgift", "fondens avgift", 0.05),
     etfAvgift: pr("etfAvgift", "ETF:ens avgift", 0.05),
     courtage: valdKlass(fel),
@@ -169,28 +178,31 @@ function courtageText(klass, belopp) {
     ? `${kronor(klass.minimum)} per affär`
     : `${procent(klass.procent, 3)}, minst ${kronor(klass.minimum)} per affär`;
   if (!Number.isFinite(belopp) || belopp <= 0) return regel + ".";
-  return `${regel}. För ditt belopp blir det ${kronor(courtage(klass, belopp))} när du köper och lika mycket när du säljer.`;
+  return `${regel}. För ditt belopp blir det ${kronor(courtage(klass, belopp))} när du köper. När du säljer räknas courtaget på vad innehavet är värt då.`;
 }
 
-function slutsats(resultat) {
+function slutsats(resultat, indata) {
   const ar = resultat.brytpunkt;
   const horisont = p.antalAr.varde;
-  if (ar === null) return "ETF:en har lika hög eller högre årlig avgift än fonden, så den blir aldrig billigare.";
+  if (ar === null) {
+    return indata.etfAvgift >= indata.fondAvgift
+      ? "ETF:en har lika hög eller högre årlig avgift än fonden, så den blir aldrig billigare."
+      : `Fonden är billigare i alla ${horisont} år.`;
+  }
   if (ar === 1) return "ETF:en är billigare än fonden redan första året.";
-  if (ar > horisont) return `Fonden är billigare i alla ${horisont} år. Med de här siffrorna blir ETF:en billigare först efter ${ar} år.`;
   return `Fonden är billigare om du säljer inom ${ar - 1} år. Behåller du ETF:en i ${ar} år eller längre är den billigare.`;
 }
 
 // What the ETF gains or loses against the fund after the parameter file's
-// number of years, in kronor and as a share of the amount.
+// number of years, both sold then, in kronor and as a share of the amount.
 function vinstText(resultat, belopp) {
   const t = Math.min(p.jamforelseAr.varde, resultat.ar.length);
-  const v = resultat.ar[t - 1].etfVinst;
+  const v = resultat.ar[t - 1].skillnad;
   const summa = `${kronor(Math.abs(v))} (${procent(Math.abs(v) / belopp, 2)})`;
   if (Math.round(v) === 0) return `Efter ${t} år går ETF:en och fonden jämnt ut.`;
   return v > 0
-    ? `Efter ${t} år har du tjänat ${summa} på att välja ETF:en i stället för fonden.`
-    : `Efter ${t} år har du förlorat ${summa} på att välja ETF:en i stället för fonden.`;
+    ? `Säljer du efter ${t} år har du tjänat ${summa} på att välja ETF:en i stället för fonden.`
+    : `Säljer du efter ${t} år har du förlorat ${summa} på att välja ETF:en i stället för fonden.`;
 }
 
 // A round step for the y axis that gives about five gridlines.
@@ -215,7 +227,7 @@ const M = { v: 56, h: 64, o: 12, u: 42 };
 // its hover layer.
 function skala(ar) {
   const n = ar.length;
-  const maxVarde = Math.max(...ar.flatMap((r) => [r.fond, r.etf]));
+  const maxVarde = Math.max(...ar.flatMap((r) => [r.fondKostnad, r.etfKostnad]));
   const ystep = steg(maxVarde || 0.001);
   const ymax = Math.ceil(maxVarde / ystep) * ystep || ystep;
   return {
@@ -240,9 +252,9 @@ function diagram(ar) {
 
   // Direct labels at the right end, pushed apart if the lines end close.
   const sista = ar[n - 1];
-  let yFond = y(sista.fond), yEtf = y(sista.etf);
+  let yFond = y(sista.fondKostnad), yEtf = y(sista.etfKostnad);
   if (Math.abs(yFond - yEtf) < 14) {
-    const mitt = (yFond + yEtf) / 2, upp = sista.fond >= sista.etf;
+    const mitt = (yFond + yEtf) / 2, upp = sista.fondKostnad >= sista.etfKostnad;
     yFond = mitt + (upp ? -7 : 7);
     yEtf = mitt + (upp ? 7 : -7);
   }
@@ -252,8 +264,8 @@ function diagram(ar) {
     <line class="baslinje" x1="${M.v}" x2="${B - M.h}" y1="${y(0)}" y2="${y(0)}"/>
     ${xetiketter}
     <text class="axel" x="${(M.v + B - M.h) / 2}" y="${H - 2}" text-anchor="middle">År</text>
-    <path class="linje fond" d="${linje("fond")}"/>
-    <path class="linje etf" d="${linje("etf")}"/>
+    <path class="linje fond" d="${linje("fondKostnad")}"/>
+    <path class="linje etf" d="${linje("etfKostnad")}"/>
     <text class="etikett" x="${B - M.h + 8}" y="${yFond + 4}">Fonden</text>
     <text class="etikett" x="${B - M.h + 8}" y="${yEtf + 4}">ETF:en</text>
     <g class="markor" hidden>
@@ -284,14 +296,14 @@ function kopplaHovring(behallare, ar) {
     const sikte = markor.querySelector(".sikte");
     sikte.setAttribute("x1", x(t));
     sikte.setAttribute("x2", x(t));
-    for (const [klass, varde] of [["fond", r.fond], ["etf", r.etf]]) {
+    for (const [klass, varde] of [["fond", r.fondKostnad], ["etf", r.etfKostnad]]) {
       const c = markor.querySelector(`.punkt.${klass}`);
       c.setAttribute("cx", x(t));
       c.setAttribute("cy", y(varde));
     }
     tips.innerHTML = `<strong>${t} år</strong><br>
-      <i class="farg fond"></i>Fonden ${procent(r.fond, 3)} (${kronor(r.fondKronor)})<br>
-      <i class="farg etf"></i>ETF:en ${procent(r.etf, 3)} (${kronor(r.etfKronor)})`;
+      <i class="farg fond"></i>Fonden ${procent(r.fondKostnad, 3)} (värd ${kronor(r.fond)})<br>
+      <i class="farg etf"></i>ETF:en ${procent(r.etfKostnad, 3)} (såld ${kronor(r.etfSald)})`;
     tips.hidden = false;
     const px = (x(t) / B) * ruta.width;
     const vanster = px > ruta.width / 2;
@@ -304,29 +316,44 @@ function kopplaHovring(behallare, ar) {
   });
 }
 
-function engangTabell(engang, belopp) {
-  const rad = (namn, kop, salj) => `<tr><td>${namn}</td><td>${kronor(kop)}</td><td>${kronor(salj)}</td><td>${kronor(kop + salj)}</td></tr>`;
+// The ETF's trading costs: at purchase, and at a sale after `t` years.
+function engangTabell(kop, rad, belopp) {
+  const salj = rad.salj;
+  const tr = (namn, a, b) => `<tr><td>${namn}</td><td>${kronor(a)}</td><td>${kronor(b)}</td><td>${kronor(a + b)}</td></tr>`;
   return `<table>
-    <thead><tr><th></th><th>Vid köp</th><th>Vid försäljning</th><th>Totalt</th></tr></thead>
+    <thead><tr><th></th><th>Vid köp</th><th>Vid försäljning efter ${rad.ar} år</th><th>Totalt</th></tr></thead>
     <tbody>
-      ${rad("Courtage", engang.courtageKop, engang.courtageSalj)}
-      ${rad("Halva spreaden", engang.spreadKop, engang.spreadSalj)}
-      ${rad("Valutaväxling", engang.vaxlingKop, engang.vaxlingSalj)}
-      <tr class="summa"><td>Summa</td><td>${kronor(engang.courtageKop + engang.spreadKop + engang.vaxlingKop)}</td>
-        <td>${kronor(engang.courtageSalj + engang.spreadSalj + engang.vaxlingSalj)}</td>
-        <td>${kronor(engang.totalt)} (${procent(engang.totalt / belopp, 2)})</td></tr>
+      ${tr("Courtage", kop.courtage, salj.courtage)}
+      ${tr("Halva spreaden", kop.spread, salj.spread)}
+      ${tr("Valutaväxling", kop.vaxling, salj.vaxling)}
+      <tr class="summa"><td>Summa</td><td>${kronor(kop.totalt)}</td><td>${kronor(salj.totalt)}</td>
+        <td>${kronor(kop.totalt + salj.totalt)} (${procent((kop.totalt + salj.totalt) / belopp, 2)})</td></tr>
     </tbody></table>`;
 }
 
-function arTabell(ar, brytar) {
+// Value with its change since the start in brackets, and kronor with a share
+// of the amount in brackets.
+const medAvkastning = (varde, belopp) => `${kronor(varde)} (${procent(varde / belopp - 1, 1)})`;
+const medAndel = (kr, belopp) => `${kronor(kr)} (${procent(kr / belopp, 1)})`;
+const medTecken = (kr) => (Math.round(kr) > 0 ? "+" : "") + kronor(kr);
+
+function arTabell(ar, brytar, belopp) {
   const rader = ar.map((r) => `<tr${r.ar === brytar ? ' class="brytpunkt"' : ""}>
     <td>${r.ar}</td>
-    <td class="${r.fond < r.etf ? "vinner" : ""}">${procent(r.fond, 3)}</td><td>${kronor(r.fondKronor)}</td>
-    <td class="${r.etf <= r.fond ? "vinner" : ""}">${procent(r.etf, 3)}</td><td>${kronor(r.etfKronor)}</td>
+    <td>${medAvkastning(r.fond, belopp)}</td>
+    <td>${medAvkastning(r.etfSald, belopp)}</td>
+    <td class="${r.skillnad >= 0 ? "vinner" : ""}">${medTecken(r.skillnad)}</td>
+    <td>${medAvkastning(r.etfBehall, belopp)}</td>
+    <td>${medAndel(r.avgifterFond, belopp)}</td>
+    <td>${medAndel(r.avgifterEtf, belopp)}</td>
   </tr>`).join("");
   return `<table>
-    <thead><tr><th>År</th><th>Fonden per år</th><th>Fonden totalt</th><th>ETF:en per år</th><th>ETF:en totalt</th></tr></thead>
-    <tbody>${rader}</tbody></table>`;
+    <thead><tr><th>År</th><th>Fonden</th><th>ETF:en, om du säljer</th><th>Skillnad om du säljer</th>
+      <th>ETF:en, om du behåller</th><th>Avgifter fonden</th><th>Avgifter ETF:en</th></tr></thead>
+    <tbody>${rader}</tbody></table>
+    <p class="hjalp">Värden i slutet av året, med ökningen sedan start i parentes. Skillnaden är ETF:en såld
+      minus fonden. Avgifterna är allt du har betalat, i procent av beloppet du köpte för. För ETF:en ingår
+      courtage, halva spreaden och växling både när du köpte och om du säljer det året.</p>`;
 }
 
 function uppdatera() {
@@ -345,14 +372,15 @@ function uppdatera() {
   resultat.hidden = false;
 
   const r = berakna(p, indata);
-  rot.querySelector("[data-slutsats]").textContent = slutsats(r);
+  rot.querySelector("[data-slutsats]").textContent = slutsats(r, indata);
   const behallare = rot.querySelector("[data-diagram]");
   anpassaStorlek(behallare);
   behallare.innerHTML = diagram(r.ar);
   kopplaHovring(behallare, r.ar);
   rot.querySelector("[data-vinst]").textContent = vinstText(r, indata.belopp);
-  rot.querySelector("[data-engang]").innerHTML = engangTabell(r.engang, indata.belopp);
-  rot.querySelector("[data-ar]").innerHTML = arTabell(r.ar, r.brytpunkt);
+  const forsaljning = r.ar[Math.min(p.jamforelseAr.varde, r.ar.length) - 1];
+  rot.querySelector("[data-engang]").innerHTML = engangTabell(r.kop, forsaljning, indata.belopp);
+  rot.querySelector("[data-ar]").innerHTML = arTabell(r.ar, r.brytpunkt, indata.belopp);
 }
 
 // "Så har vi räknat": renders the parameter file as it is.
@@ -368,6 +396,7 @@ function formateraVarde(post) {
   if (typeof post.varde === "boolean") return post.varde ? "Ja" : "Nej";
   if (post.enhet === "kr") return html(kronor(post.varde));
   if (post.enhet === "år") return html(`${post.varde} år`);
+  if (post === p.avkastning) return html(`${procent(post.varde, 1)} ${post.enhet}`);
   return html(`${procent(post.varde, 3)} ${post.enhet}`);
 }
 
@@ -377,11 +406,14 @@ function visaParametrar() {
     <td>${formateraVarde(post)}</td>
   </tr>`).join("");
   rot.querySelector("[data-parametrar]").innerHTML = `
-    <p>Vi räknar som om innehavet inte växer, så att alla kostnader kan läggas
-      ihop i kronor. Fonden kostar bara sin årliga avgift. ETF:en kostar sin
-      årliga avgift plus courtage, halva spreaden och valutaväxling, både när
-      den köps och när den säljs. Den genomsnittliga årliga kostnaden är
-      summan av allt delad med beloppet och antalet år.</p>
+    <p>Fonden och ETF:en börjar med samma belopp och växer med samma
+      avkastning varje år. Fondens årliga avgift dras på värdet i början av
+      varje år, och den kostar inget att köpa eller sälja. ETF:en betalar
+      courtage, halva spreaden och valutaväxling när den köps, sin årliga
+      avgift varje år på samma sätt som fonden, och samma sorts kostnader
+      igen, på vad den är värd då, när den säljs. Den genomsnittliga årliga
+      kostnaden är hur mycket lägre avkastningen har blivit per år på grund
+      av kostnaderna, med ETF:en såld det året.</p>
     <table><tbody>${rader}</tbody></table>`;
 }
 

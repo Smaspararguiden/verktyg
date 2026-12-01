@@ -52,10 +52,16 @@ export const parametrar = {
     beskrivning: "Hur länge innehavet räknas som längst",
     kalla: "Antagande (Småspararguiden)",
   },
+  avkastning: {
+    varde: 0.05,
+    enhet: "per år",
+    beskrivning: "Exempel på avkastning på aktiemarknaden per år, efter inflation och ISK-skatt men före fondernas avgifter. Samma för fonden och ETF:en",
+    kalla: "Antagande (Småspararguiden)",
+  },
   jamforelseAr: {
     varde: 10,
     enhet: "år",
-    beskrivning: "Efter hur många år texten ovanför tabellen visar vad du tjänar eller förlorar på ETF:en",
+    beskrivning: "Efter hur många år texten ovanför tabellen visar vad du tjänar eller förlorar på ETF:en, och försäljningen i tabellen sker",
     kalla: "Antagande (Småspararguiden)",
   },
   belopp: {

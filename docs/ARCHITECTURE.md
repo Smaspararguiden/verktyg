@@ -165,29 +165,32 @@ kronan. Tre skillnader i hur saker tolkas:
 
 ## Fond eller ETF (`fond-etf/`)
 
-Jämför vad en fond och en ETF kostar per år, beroende på hur länge man
-behåller dem (DECISIONS.md 43). Visas bara på GitHub Pages,
-https://smaspararguiden.github.io/verktyg/fond-etf/, och ligger inte i
-pluginen. Samma uppdelning som de andra verktygen: `parametrar.js`,
+Jämför vad en fond och en ETF är värda och kostar, beroende på hur länge man
+behåller dem, med samma avkastning för båda (DECISIONS.md 46). Visas bara på
+GitHub Pages, https://smaspararguiden.github.io/verktyg/fond-etf/, och ligger
+inte i pluginen. Samma uppdelning som de andra verktygen: `parametrar.js`,
 `berakning.js`, `visning.js`, `delat.js`, `stil.css`, `index.html` och
 `typsnitt/`.
 
 `berakning.js` exporterar `berakna(parametrar, indata)`, där indata är
-`{ belopp, fondAvgift, etfAvgift, courtage: { procent, minimum }, spread,
-valutavaxling, handlasISek }`. Den returnerar ETF:ens engångskostnader
-(`engangskostnader()`: courtage, halva spreaden och växling, vid köp och vid
-försäljning), en rad per år med den genomsnittliga årliga kostnaden och den
-totala kostnaden i kronor för båda, `etfVinst` (vad ETF:en har tjänat eller,
-om talet är negativt, förlorat mot fonden till och med det året) och
-`brytpunkt`: det första hela året då
-ETF:en är billigast, eller `null` om den aldrig blir det. Courtaget för en
-affär är `courtage(klass, belopp)`, procenten av beloppet men minst
-minimiavgiften. En fast avgift är procent 0 med avgiften som minimum.
+`{ belopp, avkastning, fondAvgift, etfAvgift, courtage: { procent, minimum },
+spread, valutavaxling, handlasISek }`. Den returnerar ETF:ens köpkostnader
+(`kop`), en rad per år och `brytpunkt`: det första året då ETF:en, såld det
+året, är värd minst lika mycket som fonden, eller `null` om det inte händer
+inom parameterfilens antal år. Varje rad har fondens värde, ETF:ens värde om
+den behålls och om den säljs, säljkostnaderna (`salj`), `skillnad` (såld ETF
+minus fond), alla avgifter som har betalats för båda (för ETF:en med köp- och
+säljkostnader) och den genomsnittliga årliga kostnaden (`arligKostnad()`: hur
+mycket lägre avkastningen har blivit per år på grund av kostnaderna).
+`affarskostnader(indata, belopp)` ger courtage, halva spreaden och växling för
+en affär. Courtaget är `courtage(klass, belopp)`, procenten av beloppet men
+minst minimiavgiften. En fast avgift är procent 0 med avgiften som minimum.
 
 Courtageklasserna ligger i parameterfilen. `visning.js` ritar formuläret,
 ett linjediagram i SVG med en siktlinje och en ruta som visar det år
-muspekaren är över, en mening om vad ETF:en tjänar eller förlorar efter
-parameterfilens `jamforelseAr`, en tabell med engångskostnaderna, en tabell år för år
+muspekaren är över, en mening om vad ETF:en tjänar eller förlorar om den
+säljs efter parameterfilens `jamforelseAr`, en tabell med köp- och
+säljkostnaderna för det året, en tabell år för år med värden och avgifter,
 och "Så har vi räknat". Diagrammet ritas i rutans egen bredd, så att texten
 behåller sin storlek på mobilen, och ritas om när bredden ändras. Inget skickas
 från sidan.
