@@ -29,7 +29,7 @@ export const parametrar = {
     ],
     enhet: "courtageklasser",
     beskrivning: "Courtage för en affär med ETF:er: en procent av beloppet, men minst minimiavgiften. Avanzas klasser gäller ETF:er på Stockholmsbörsen. Nordnets avgifter utanför Norden gäller bland annat Xetra, London, Amsterdam och Paris",
-    kalla: "Avanza, prislista handel Sverige och courtageklasser (raden Börshandlade fonder), och Nordnet, prislista, lästa 27 november 2026. VERIFIERA: Nordnets prislista har ingen egen rad för ETF:er i Norden, vi har antagit att de följer aktiernas klasser",
+    kalla: "Avanza, prislista handel Sverige och courtageklasser (raden Börshandlade fonder), och Nordnet, prislista, lästa 27 november 2026. Nordnet Fast kostar 99 kr per affär oavsett belopp också för ETF:er i Norden: ett köp av Lysa Global Equity UCITS ETF för 654 167 kr kostade 99 kr i courtage 2 december 2026. VERIFIERA: Nordnets prislista har ingen egen rad för ETF:er i Norden, för Mini, Liten och Mellan har vi antagit att de följer aktiernas klasser",
   },
   standardCourtage: {
     // The class the form starts with. Mini is the class most new savers have.

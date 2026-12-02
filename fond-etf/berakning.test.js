@@ -27,6 +27,8 @@ test("courtage: procent av beloppet, men minst minimiavgiften", () => {
   assert.equal(courtage(klass("avanza-small"), 10000), 39);
   // A flat fee is procent 0 with the fee as minimum.
   assert.equal(courtage(klass("nordnet-fast"), 1000000), 99);
+  // The purchase that confirmed Nordnet Fast: 6 426 Lysa ETF at 101,80 kr.
+  assert.equal(courtage(klass("nordnet-fast"), 654166.8), 99);
   narall(courtage(klass("avanza-fast"), 1000000), 450);
 });
 
