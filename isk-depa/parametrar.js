@@ -15,7 +15,7 @@ export const parametrar = {
     varde: 0.01164,
     enhet: "av kapitalunderlaget per år",
     beskrivning: "ISK-skatten: schablonräntan (statslåneräntan plus 1 procentenhet, lägst 1,25 %) gånger 30 %",
-    kalla: "ISK-skatten för 2027 enligt Andreas Runnemo 28 november 2026, motsvarar statslåneräntan 2,88 %",
+    kalla: "ISK-skatten för 2027: statslåneräntan 30 november 2026 är 2,88 %, enligt Avanza, ”Klart: Rekordhög skatt på ISK och KF 2027” (26 november 2026), https://blogg.avanza.se/klart-sa-hog-blir-skatten-pa-isk-2027/",
   },
   fribelopp: {
     // Per person, shared by all of the person's ISK and kapitalförsäkringar.
