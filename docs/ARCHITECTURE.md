@@ -33,13 +33,17 @@ Det verktygen delar, `delat.js` och `typsnitt/`, är kopior som
 
 Pluginen ligger i `wp-content/plugins/smaspararguiden-verktyg/` på sajten:
 `smaspararguiden-verktyg.php` och de filer som verktygen laddar, för ITP-snurran
-`parametrar.js`, `berakning.js`, `visning.js`, `matning.js`, `facket.js`, `delat.js` och `stil.css`. Den
+`parametrar.js`, `berakning.js`, `visning.js`, `matning.js`, `facket.js`, `delat.js` och `stil.css`, och för
+fond eller ETF och ISK eller depå `parametrar.js`, `berakning.js`, `visning.js`,
+`delat.js` och `stil.css` i `fond-etf/` och `isk-depa/`. Den
 laddas upp som en zip-fil via Tillägg i WordPress, både första gången och vid
 varje uppdatering (DECISIONS.md 38). Zip-filen har filerna i en mapp som heter
 `smaspararguiden-verktyg`. Efter uppladdningen rensas sajtens cache i WordPress.
 
-Kortkoden ger ett tomt element med klassen `sg-itp` och laddar `visning.js`
-som modul. Stilmallen läggs till av kortkoden, så den laddas bara på sidor
+Varje kortkod ger ett tomt element med verktygets klass och laddar dess
+`visning.js` som modul: `[itp_raknesnurra]` ger `sg-itp`,
+`[fond_etf_raknesnurra]` ger `sg-fondetf` och `[isk_depa_raknesnurra]` ger
+`sg-iskdepa` (DECISIONS.md 49). Stilmallen läggs till av kortkoden, så den laddas bara på sidor
 som använder verktyget. Alla filadresser får `?ver=` med en hash av den senaste
 ändringstiden bland verktygets filer. `visning.js` laddar de andra modulerna
 med samma `?ver=`, så en uppladdning byter alla adresser på en gång.
@@ -118,8 +122,8 @@ I "Så har vi räknat" ligger varje källa på en egen rad som öppnas med en kn
 
 ## ISK eller depå (`isk-depa/`)
 
-En simulator som bara visas på GitHub Pages, https://smaspararguiden.github.io/verktyg/isk-depa/,
-och inte ligger i pluginen (DECISIONS.md 39). Samma uppdelning som ITP-snurran:
+Visas med kortkoden `[isk_depa_raknesnurra]` (DECISIONS.md 49), och som
+förhandsvisning på https://smaspararguiden.github.io/verktyg/isk-depa/. Samma uppdelning som ITP-snurran:
 `parametrar.js`, `berakning.js`, `visning.js`, `delat.js`, `stil.css`,
 `index.html` och `typsnitt/`.
 
@@ -172,9 +176,9 @@ kronan. Tre skillnader i hur saker tolkas:
 ## Fond eller ETF (`fond-etf/`)
 
 Jämför vad en fond och en ETF är värda och kostar, beroende på hur länge man
-behåller dem, med samma avkastning för båda (DECISIONS.md 46). Visas bara på
-GitHub Pages, https://smaspararguiden.github.io/verktyg/fond-etf/, och ligger
-inte i pluginen. Samma uppdelning som de andra verktygen: `parametrar.js`,
+behåller dem, med samma avkastning för båda (DECISIONS.md 46). Visas med
+kortkoden `[fond_etf_raknesnurra]` (DECISIONS.md 49), och som förhandsvisning
+på https://smaspararguiden.github.io/verktyg/fond-etf/. Samma uppdelning som de andra verktygen: `parametrar.js`,
 `berakning.js`, `visning.js`, `delat.js`, `stil.css`, `index.html` och
 `typsnitt/`.
 

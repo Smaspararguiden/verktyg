@@ -502,6 +502,8 @@ Simulatorn i `isk-depa/` byggs först som arbetsverktyg för Andreas, som
 underlag till artiklar. Den visas bara på GitHub Pages och ligger inte i
 pluginen. Kortkoden kommer om den ska publiceras.
 
+Kortkoden kom i 49.
+
 Den jämför två saker. Samma pengar är det de flesta läsare gör: samma
 aktieandel på båda kontona. Samma risk följer resonemanget i intervjun med
 Jacob Lundberg: staten står för en del av en förlust på depån, så den som har
@@ -595,7 +597,7 @@ kan läggas till senare.
 
 En fond och en ETF jämförs, över 30 år. Verktyget visas bara på GitHub Pages
 till att börja med och ligger inte i pluginen. Kortkoden kommer när det ska
-upp på sajten.
+upp på sajten. Kortkoden kom i 49.
 
 Ersatt av 46: verktyget räknar med avkastning, och ETF:ens säljkostnader tas på
 vad den är värd när den säljs.
@@ -696,3 +698,15 @@ artiklarna använder, och en fast mening är lättare att läsa.
 Meningen om kapitalunderlaget i formuläret togs bort. Förenklingen, värdet
 1 januari i stället för Skatteverkets kvartalssnitt plus insättningar, står i
 "Så har vi räknat".
+
+## 49. Fond eller ETF och ISK eller depå får kortkoder i pluginen (2026-12-03)
+
+Båda snurrorna ska upp på sajten samtidigt som podden om dem. De får varsin
+kortkod i samma plugin som ITP-snurran, `[fond_etf_raknesnurra]` och
+`[isk_depa_raknesnurra]`, i stället för en egen plugin var. En plugin är en
+uppladdning och en sak att hålla reda på för den som laddar upp (38).
+
+Kortkoderna fungerar som `[itp_raknesnurra]`: ett tomt element som verktygets
+`visning.js` fyller, stilmallen bara på sidor som använder verktyget och
+`?ver=` från verktygets egna filer. De skickar inget någonstans och har inga
+attribut. Allt räknas i besökarens webbläsare.

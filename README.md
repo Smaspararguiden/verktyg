@@ -10,8 +10,8 @@ visar en förhandsvisning.
 | Mapp | Verktyg | Status |
 |---|---|---|
 | `itp/` | Räknesnurra för ITP1: vad man vinner på att flytta till fondförsäkring och vad regeln om obligatorisk traditionell försäkring kostar | Under utveckling |
-| `isk-depa/` | Simulator: ISK eller depå, år för år och i olika scenarier, också för en gammal fond på depån | Arbetsverktyg, bara på GitHub Pages |
-| `fond-etf/` | Fond eller ETF: genomsnittlig årlig kostnad beroende på innehavstid | Under utveckling, bara på GitHub Pages |
+| `isk-depa/` | Simulator: ISK eller depå, år för år och i olika scenarier, också för en gammal fond på depån | Kortkod `[isk_depa_raknesnurra]` |
+| `fond-etf/` | Fond eller ETF: genomsnittlig årlig kostnad beroende på innehavstid | Kortkod `[fond_etf_raknesnurra]` |
 
 ## Dokumentation
 
