@@ -29,17 +29,12 @@ const valCourtage = p.courtageklasser.varde
 rot.innerHTML = `
   <form autocomplete="off">
     <fieldset>
-      <legend>Belopp och avkastning</legend>
-      <div class="rad">
-        <label>Hur mycket du köper för (kr)
-          <input name="belopp" inputmode="numeric" value="${p.belopp.varde}">
-        </label>
-        <label>Avkastning minus ISK-skatt (% per år)
-          <input name="avkastning" inputmode="decimal" value="${procenttal(p.avkastning.varde)}">
-        </label>
-      </div>
+      <legend>Belopp</legend>
+      <label>Hur mycket du köper för (kr)
+        <input name="belopp" inputmode="numeric" value="${p.belopp.varde}">
+      </label>
       <p class="hjalp">Vi räknar som om du köper allt på en gång och säljer allt när du tar ut pengarna.
-        Avkastningen är aktiemarknadens efter inflation och ISK-skatt, före fondernas avgifter, och samma för båda.</p>
+        Båda växer med ${html(procent(p.avkastning.varde, 1))} om året efter inflation och ISK-skatt, före fondernas avgifter.</p>
     </fieldset>
     <div class="sida-vid-sida">
       <fieldset>
@@ -102,8 +97,10 @@ rot.innerHTML = `
       Håll muspekaren över diagrammet för att se ett visst år.</p>
     <p class="slutsats" data-vinst></p>
 
-    <h3>ETF:ens kostnader vid köp och försäljning</h3>
-    <div class="tabell" data-engang></div>
+    <details>
+      <summary>ETF:ens kostnader vid köp och sälj</summary>
+      <div class="tabell" data-engang></div>
+    </details>
 
     <details class="ar-for-ar">
       <summary>År för år</summary>
@@ -156,13 +153,11 @@ function lasIndata() {
   };
   const belopp = talFran(falt("belopp").value);
   if (!Number.isFinite(belopp) || belopp <= 0) fel.push("beloppet");
-  const avkastning = talFran(falt("avkastning").value) / 100;
-  if (!Number.isFinite(avkastning) || avkastning < -0.5 || avkastning > 0.3) fel.push("avkastningen");
   const handlasISek = falt("handlasISek").checked;
   for (const el of rot.querySelectorAll("[data-vaxling]")) el.hidden = handlasISek;
   const indata = {
     belopp,
-    avkastning,
+    avkastning: p.avkastning.varde,
     fondAvgift: pr("fondAvgift", "fondens avgift", 0.05),
     etfAvgift: pr("etfAvgift", "ETF:ens avgift", 0.05),
     courtage: valdKlass(fel),
@@ -190,7 +185,7 @@ function slutsats(resultat, indata) {
       : `Fonden är billigare i alla ${horisont} år.`;
   }
   if (ar === 1) return "ETF:en är billigare än fonden redan första året.";
-  return `Fonden är billigare om du säljer inom ${ar - 1} år. Behåller du ETF:en i ${ar} år eller längre är den billigare.`;
+  return `Det tar ${ar} år innan ETF:en blir billigare.`;
 }
 
 // What the ETF gains or loses against the fund after the parameter file's
@@ -237,7 +232,17 @@ function skala(ar) {
   };
 }
 
-function diagram(ar) {
+// The break-even year as a vertical line with the year in large type beside
+// it, on the side with more room. Empty when the ETF never gets cheaper.
+function brytlinje(brytar, x) {
+  if (brytar === null) return "";
+  const bx = x(brytar);
+  const hoger = bx < (M.v + B - M.h) / 2;
+  return `<line class="brytlinje" x1="${bx}" x2="${bx}" y1="${M.o}" y2="${H - M.u}"/>
+    <text class="brytar" x="${bx + (hoger ? 10 : -10)}" y="${M.o + 30}" text-anchor="${hoger ? "start" : "end"}">${brytar} år</text>`;
+}
+
+function diagram(ar, brytar) {
   const { n, ystep, ymax, x, y } = skala(ar);
 
   const decimaler = ystep < 0.0001 ? 3 : 2;
@@ -264,6 +269,7 @@ function diagram(ar) {
     <line class="baslinje" x1="${M.v}" x2="${B - M.h}" y1="${y(0)}" y2="${y(0)}"/>
     ${xetiketter}
     <text class="axel" x="${(M.v + B - M.h) / 2}" y="${H - 2}" text-anchor="middle">År</text>
+    ${brytlinje(brytar, x)}
     <path class="linje fond" d="${linje("fondKostnad")}"/>
     <path class="linje etf" d="${linje("etfKostnad")}"/>
     <text class="etikett" x="${B - M.h + 8}" y="${yFond + 4}">Fonden</text>
@@ -375,7 +381,7 @@ function uppdatera() {
   rot.querySelector("[data-slutsats]").textContent = slutsats(r, indata);
   const behallare = rot.querySelector("[data-diagram]");
   anpassaStorlek(behallare);
-  behallare.innerHTML = diagram(r.ar);
+  behallare.innerHTML = diagram(r.ar, r.brytpunkt);
   kopplaHovring(behallare, r.ar);
   rot.querySelector("[data-vinst]").textContent = vinstText(r, indata.belopp);
   const forsaljning = r.ar[Math.min(p.jamforelseAr.varde, r.ar.length) - 1];
