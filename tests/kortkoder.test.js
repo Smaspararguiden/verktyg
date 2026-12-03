@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const rot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const php = readFileSync(join(rot, "smaspararguiden-verktyg.php"), "utf8");
+const php = readFileSync(join(rot, "pluginkod.php"), "utf8");
 
 // sgv_raknesnurra('fond-etf', 'sg-fondetf') and the like.
 const anrop = [...php.matchAll(/sgv_raknesnurra\('([^']+)', '([^']+)'\)/g)].map(

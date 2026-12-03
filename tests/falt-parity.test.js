@@ -1,6 +1,6 @@
 // Jämför fältlistorna på de tre ställen där en rapports fält definieras:
 // FALT i apps-script/itp-resultat.gs, SGV_RAPPORT_FALT i
-// smaspararguiden-verktyg.php och de nycklar matvarden() i itp/matning.js kan
+// pluginkod.php och de nycklar matvarden() i itp/matning.js kan
 // skicka. Ett nytt fält läggs sist i alla tre listorna; detta test misslyckas
 // om det saknas på något ställe, så att rapporter inte avvisas med 400 i
 // tysthet.
@@ -18,7 +18,7 @@ const rot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const skript = readFileSync(join(rot, "apps-script/itp-resultat.gs"), "utf8")
   .replaceAll("STORT_BELOPP", "100000000000")
   .replaceAll("JA_NEJ", '["ja", "nej"]');
-const plugin = readFileSync(join(rot, "smaspararguiden-verktyg.php"), "utf8");
+const plugin = readFileSync(join(rot, "pluginkod.php"), "utf8");
 
 // En rad per fält i båda listorna.
 function faltFranSkriptet() {

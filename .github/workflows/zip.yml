@@ -1,0 +1,29 @@
+# Builds the WordPress zip when a release is published on GitHub, and attaches
+# it to the release (DECISIONS.md 51). The release's tag, such as v0.1.17, is
+# the version written into the plugin's header. The newest zip is always at
+# https://github.com/Smaspararguiden/verktyg/releases/latest/download/smaspararguiden-verktyg.zip
+name: Zip för WordPress
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # A release whose tests fail gets no zip.
+      - run: node --test
+      - run: node publicering/zip.js "${{ github.event.release.tag_name }}"
+      - run: gh release upload "${{ github.event.release.tag_name }}" dist/smaspararguiden-verktyg.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

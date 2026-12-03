@@ -710,3 +710,36 @@ Kortkoderna fungerar som `[itp_raknesnurra]`: ett tomt element som verktygets
 `visning.js` fyller, stilmallen bara på sidor som använder verktyget och
 `?ver=` från verktygets egna filer. De skickar inget någonstans och har inga
 attribut. Allt räknas i besökarens webbläsare.
+
+## 50. Pluginen laddar ingen kod om en annan kopia redan är laddad (2026-12-03)
+
+Den 17 november låg sajten nere en stund. En zip med filerna direkt i roten,
+utan mappen `smaspararguiden-verktyg`, installerades som en andra plugin bredvid
+den första. Båda laddades, och PHP kraschade på varje sida när samma funktion
+deklarerades två gånger. GitHubs "Download ZIP" ger samma sak, med mappen
+`verktyg-main`.
+
+`smaspararguiden-verktyg.php` har därför bara pluginens huvud och ett skydd.
+Är en annan kopia redan laddad läser den inte in koden i `pluginkod.php`, utan
+visar en varning i adminpanelen om vilken kopia som används och vilken som kan
+tas bort. Skyddet kan inte ligga först i filen med funktionerna, eftersom PHP
+deklarerar en fils funktioner innan filen körs. Det provades i PHP 8.4.
+
+Skyddet känner också igen en kopia från före skyddet, 0.1.16 och äldre, om den
+laddas först. Laddas en sådan kopia efter en ny kraschar det fortfarande, så
+den första uppladdningen av en version med skyddet görs med pluginen
+avaktiverad.
+
+## 51. Zipen byggs av en GitHub Action när en release publiceras (2026-12-03)
+
+Zipen byggdes tidigare för hand av den som skulle ladda upp, och det var så
+den felaktiga zipen i 50 uppstod. Nu bygger `publicering/zip.js` den, med allt
+i mappen `smaspararguiden-verktyg` och bara de filer verktygen laddar. När
+Andreas publicerar en release på GitHub kör en GitHub Action testerna, bygger
+zipen och lägger den på releasen. Releasens tagg, till exempel `v0.1.17`, blir
+versionen i pluginens huvud, så versionsnumret i repot behöver inte räknas upp
+för hand.
+
+Den senaste zipen finns alltid på samma adress, så den som laddar upp, Andreas
+eller sajtens webbansvarig, hämtar den därifrån. Skriptet använder bara Nodes
+egna moduler, som resten av repot.

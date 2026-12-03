@@ -4,7 +4,7 @@ This repo holds tools that Småspararguiden publishes on smaspararguiden.se,
 for example calculators. Each tool runs entirely in the visitor's browser:
 plain JavaScript, no build step. The only server code passes the ITP
 calculator's statistics on to Google. The tools are published as a WordPress plugin
-(`smaspararguiden-verktyg.php`, one shortcode per tool), uploaded by hand as a
+(`smaspararguiden-verktyg.php` and `pluginkod.php`, one shortcode per tool), uploaded by hand as a
 zip file through the WordPress admin. GitHub Pages shows a preview.
 
 Rules shared with Småspararguiden's other small repos, and facts about the
@@ -81,11 +81,12 @@ its own worktree, never in the main clone, and decision numbers in
 ## Publishing to WordPress
 
 Andreas or the site's web manager publishes; Claude never touches the site
-(`docs/DECISIONS.md` 38). Claude's part is the zip file: everything in one
-folder named `smaspararguiden-verktyg`, holding the PHP file and the files the
-tools load (listed in `docs/ARCHITECTURE.md`, section "Publicering"), nothing
-else. A zip built for upload carries a new `Version:` in the PHP header, so
-WordPress shows which copy is installed.
+(`docs/DECISIONS.md` 38). The zip is built by `publicering/zip.js`, which a
+GitHub Action runs when Andreas publishes a release (`docs/DECISIONS.md` 51).
+The release's tag, such as `v0.1.17`, becomes the `Version:` in the PHP
+header. Never build the zip by hand: with the wrong folder name WordPress
+installs a second copy (`docs/DECISIONS.md` 50). To check a zip locally, run
+`node publicering/zip.js 0.1.17`; it lands in `dist/`.
 
 After the upload the site's cache has to be cleared; `~/.claude/CLAUDE.md`
 says how.
