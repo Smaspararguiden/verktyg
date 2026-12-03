@@ -7,7 +7,7 @@
 // calculator, so a later WordPress upload is never mixed with cached modules.
 const versionsfraga = new URL(import.meta.url).search;
 const { parametrar: p } = await import(`./parametrar.js${versionsfraga}`);
-const { aktieandelIskSammaRisk, arForAr, berakna, forstaAretDepaBattre } =
+const { arForAr, berakna, forstaAretDepaBattre } =
   await import(`./berakning.js${versionsfraga}`);
 const { html, procent, kronor } = await import(`./delat.js${versionsfraga}`);
 
@@ -26,17 +26,21 @@ rot.innerHTML = `
   <form autocomplete="off">
     <fieldset>
       <legend>Sparandet</legend>
-      <div class="rad">
-        <label>Startbelopp (kr)
-          <input name="startbelopp" inputmode="numeric" value="${p.startbelopp.varde}">
-        </label>
+      <label>Startbelopp (kr)
+        <input name="startbelopp" inputmode="numeric" value="${p.startbelopp.varde}">
+      </label>
+      <label class="kryss">
+        <input type="checkbox" name="iDepaIdag">
+        Jag har pengarna i depå idag
+      </label>
+      <div data-bara-depa hidden>
         <label>Köpt för (kr)
-          <input name="omkostnad" inputmode="numeric" placeholder="nya pengar">
+          <input name="omkostnad" inputmode="numeric" placeholder="ingen vinst">
         </label>
+        <p class="hjalp">Skriv vad du köpte fonden för. Har den en vinst som inte är
+          beskattad säljer ISK-alternativet fonden och betalar skatten på vinsten innan
+          pengarna sätts in på ISK. Lämna tomt om fonden inte har någon vinst.</p>
       </div>
-      <p class="hjalp">Har du redan pengarna i en fond på en depå, med en vinst som inte
-        är beskattad? Skriv vad du köpte för. ISK-alternativet säljer då fonden och betalar
-        skatten på vinsten innan pengarna sätts in på ISK. Lämna tomt för nya pengar.</p>
       <label>Månadssparande (kr)
         <input name="manadssparande" inputmode="numeric" value="${p.manadssparande.varde}">
       </label>
@@ -70,15 +74,18 @@ rot.innerHTML = `
           <input name="andelDepa" inputmode="decimal" value="${procenttal(p.aktieandel.varde)}">
         </label>
       </div>
-      <p class="hjalp">Resten står på sparkonto. <span data-risk></span></p>
+      <p class="hjalp">Övriga pengar placeras på sparkonto. Om du kan dra av 21 % av
+        förlusterna ger 100 % aktier på depå ungefär samma risk som 75 % aktier på ISK.</p>
     </fieldset>
     <fieldset>
       <legend>Skatter och avgifter</legend>
       <label>ISK-skatt (% av kapitalunderlaget)
         <input name="iskSkattesats" inputmode="decimal" value="${procenttal(p.iskSkattesats.varde, 3)}">
       </label>
-      <p class="hjalp">Kapitalunderlaget är ISK:ns värde 1 januari.</p>
-      <div class="rad">
+      <label data-en-avgift>Avgift för fonden (% per år)
+        <input name="avgift" inputmode="decimal" value="${procenttal(p.fondavgift.varde)}">
+      </label>
+      <div class="rad" data-bara-depa hidden>
         <label>Avgift för fonden på ISK (% per år)
           <input name="avgiftIsk" inputmode="decimal" value="${procenttal(p.fondavgift.varde)}">
         </label>
@@ -139,16 +146,22 @@ function lasIndata() {
     return v;
   };
   const startbelopp = kr("startbelopp", "startbelopp");
-  // An empty cost basis means new money: bought for the start amount.
-  const omkostnad = falt("omkostnad").value.trim() === "" ? startbelopp : kr("omkostnad", "vad du köpte för");
+  // The cost basis and a separate depå fee apply only to money already on a
+  // depå. Otherwise it is new money, bought for the start amount, and both
+  // accounts get the same fund at the same fee.
+  const iDepaIdag = falt("iDepaIdag").checked;
+  const omkostnad = !iDepaIdag || falt("omkostnad").value.trim() === ""
+    ? startbelopp
+    : kr("omkostnad", "vad du köpte för");
+  const avgift = iDepaIdag ? null : pr("avgift", "avgiften för fonden", 0, 0.05);
   const indata = {
     startbelopp,
     omkostnad,
     manadssparande: kr("manadssparande", "månadssparande"),
     iskSkattesats: pr("iskSkattesats", "ISK-skatten", 0, 0.1),
     kontoranta: pr("kontoranta", "räntan på sparkonto", -0.05, 0.2),
-    avgiftIsk: pr("avgiftIsk", "avgiften för fonden på ISK", 0, 0.05),
-    avgiftDepa: pr("avgiftDepa", "avgiften för fonden på depån", 0, 0.05),
+    avgiftIsk: iDepaIdag ? pr("avgiftIsk", "avgiften för fonden på ISK", 0, 0.05) : avgift,
+    avgiftDepa: iDepaIdag ? pr("avgiftDepa", "avgiften för fonden på depån", 0, 0.05) : avgift,
     andelIsk: pr("andelIsk", "aktieandelen på ISK", 0, 1),
     andelDepa: pr("andelDepa", "aktieandelen på depån", 0, 1),
     andelAvForlustTillbaka: Number(falt("andelAvForlustTillbaka").value),
@@ -258,13 +271,6 @@ function uppdatera() {
   resultat.hidden = false;
   const avdrag = valtAvdrag(indata);
 
-  // What the depå share equals on the ISK when part of a loss comes back.
-  rot.querySelector("[data-risk]").textContent = avdrag.varde > 0
-    ? `Om avkastningen blir negativ och du får tillbaka ${procent(avdrag.varde, 1)} av förlusten, ` +
-      `motsvarar ${procent(indata.andelDepa, 0)} aktier på depån samma risk som ` +
-      `${procent(aktieandelIskSammaRisk(indata.andelDepa, avdrag.varde), 1)} på ISK.`
-    : "Utan förlustavdrag har depån samma risk som samma aktieandel på ISK.";
-
   const rader = arForAr(p, indata, avkastning, antalAr);
   const brytar = forstaAretDepaBattre(rader);
   rot.querySelector("[data-brytar]").textContent = brytar === null
@@ -302,6 +308,11 @@ function formateraVarde(post) {
     return post.varde.map((s) => `${html(s.namn)}: ${html(avkastningstext(s))}`).join("<br>");
   }
   if (post === p.horisonter) return post.varde.join(", ") + " år";
+  if (post === forlust) {
+    return forlust.alternativ
+      .map((a) => html(procent(a.varde, 1) + (a.varde === forlust.varde ? " (förvalt)" : "")))
+      .join("<br>");
+  }
   if (post.enhet === "kr" || post.enhet === "kr/mån") return html(kronor(post.varde) + (post.enhet === "kr/mån" ? "/mån" : ""));
   const enhet = post.enhet === "andel" ? "" : ` ${post.enhet}`;
   return html(`${procent(post.varde, 3)}${enhet}`);
@@ -315,13 +326,30 @@ function visaParametrar() {
   rot.querySelector("[data-parametrar]").innerHTML = `
     <p>Allt räknas månad för månad i nominella kronor. Skatterna och fondernas
       avgifter dras i slutet av varje år från kontot de gäller, räknade på
-      värdet 1 januari. Depån säljs och vinsten beskattas vid varje
-      tidshorisont, med schablonmetoden när den ger lägre skatt. Har du redan
-      en fond med vinst på en depå säljer ISK-alternativet den först och
-      betalar skatten. Utdelningar räknar vi inte med: fonderna antas
-      återinvestera dem.</p>
+      värdet 1 januari.</p>
+    <p>Kapitalunderlaget för ISK-skatten är egentligen en fjärdedel av summan av
+      värdet vid ingången av årets fyra kvartal och årets insättningar. Vi förenklar till
+      värdet 1 januari. När ISK:n växer eller du sätter in pengar under året
+      blir ISK-skatten därför något lägre här än i verkligheten.</p>
+    <p>Depån räknas som om den säljs vid årets slut, och vinsten beskattas med
+      schablonmetoden när den ger lägre skatt. Har du redan pengarna i en fond
+      med vinst på en depå säljer ISK-alternativet fonden först och betalar
+      skatten. Depåalternativet säljer bara det som ska till sparkontot.
+      Utdelningar räknar vi inte med: fonderna antas återinvestera dem.</p>
     <table><tbody>${rader}</tbody></table>`;
 }
+
+// "Jag har pengarna i depå idag" shows the cost basis and a fee per account
+// instead of one shared fee. Ticking it starts both fees at the shared one.
+falt("iDepaIdag").addEventListener("change", () => {
+  const iDepaIdag = falt("iDepaIdag").checked;
+  for (const del of rot.querySelectorAll("[data-bara-depa]")) del.hidden = !iDepaIdag;
+  rot.querySelector("[data-en-avgift]").hidden = iDepaIdag;
+  if (iDepaIdag) {
+    falt("avgiftIsk").value = falt("avgift").value;
+    falt("avgiftDepa").value = falt("avgift").value;
+  }
+});
 
 form.addEventListener("input", uppdatera);
 form.addEventListener("change", uppdatera);

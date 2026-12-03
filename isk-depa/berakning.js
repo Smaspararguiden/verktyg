@@ -23,13 +23,6 @@ export function iskSkatt(kapitalunderlag, iskSkattesats, fribelopp) {
   return beskattat * iskSkattesats;
 }
 
-// The equity share on the ISK that gives the same risk after tax as a given
-// share on the depå: the state carries part of a loss on the depå, so the
-// saver carries only (1 - that part) of each krona in equities.
-export function aktieandelIskSammaRisk(andelDepa, andelAvForlustTillbaka) {
-  return andelDepa * (1 - andelAvForlustTillbaka);
-}
-
 // Monthly rate that compounds to the given yearly rate.
 export function manadsranta(arlig) {
   return Math.pow(1 + arlig, 1 / MANADER) - 1;

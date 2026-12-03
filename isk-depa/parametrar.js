@@ -37,7 +37,7 @@ export const parametrar = {
     // Applied whenever it gives the lower tax: the gain taxed is then at
     // most 80 % of the sale price, so the tax at most 24 % of it.
     varde: 0.2,
-    enhet: "andel av försäljningspriset",
+    enhet: "av försäljningspriset",
     beskrivning: "Schablonmetoden: omkostnadsbeloppet får sättas till 20 % av försäljningspriset. Vi använder den när den ger lägre skatt",
     kalla: "Skatteverket, schablonmetoden vid försäljning av marknadsnoterade aktier och fondandelar",
   },
@@ -45,7 +45,7 @@ export const parametrar = {
     // Taxed at skattesatsKapital, so 0.4 % × 30 % = 0.12 % of the value at
     // the start of the year.
     varde: 0.004,
-    enhet: "andel av värdet 1 januari",
+    enhet: "av värdet 1 januari",
     beskrivning: "Schablonintäkt på fondandelar på depån. Med 30 % skatt blir det 0,12 % av värdet vid årets början",
     kalla: "Skatteverket, schablonintäkt på fondandelar",
   },
@@ -79,7 +79,7 @@ export const parametrar = {
         villkor: null,
       },
     ],
-    enhet: "andel av förlusten",
+    enhet: "av förlusten",
     beskrivning: "Så stor del av en förlust på depån som du får tillbaka i lägre skatt när du säljer",
     kalla: "Skatteverket, förlust vid försäljning av marknadsnoterade aktier och fonder: full kvittning mot vinster på sådana, annars är 70 % avdragsgill. Skattereduktion för underskott av kapital: 30 % upp till 100 000 kr, 21 % därutöver",
   },
@@ -87,16 +87,16 @@ export const parametrar = {
     varde: 0.02,
     enhet: "per år",
     beskrivning: "Ränta på sparkontot där den del som inte ligger i aktier står. Räntan beskattas med 30 % varje år",
-    kalla: "Antagande (Småspararguiden) – VERIFIERA mot aktuella sparkonton med insättningsgaranti",
+    kalla: "Antagande (Småspararguiden), samma som i artiklarna",
   },
 
   fondavgift: {
-    // Taken from the equities on the value at 1 January. The page starts
-    // both funds at this fee and lets the user type a different one for each,
-    // for example an old, dearer fund on the depå.
+    // Taken from the equities on the value at 1 January. The page has one
+    // fee for both accounts; for money already on a depå it lets the user
+    // type a different one for each, for example an old, dearer fund.
     varde: 0.001,
     enhet: "per år",
-    beskrivning: "Fondens totala årliga avgift, dras från aktierna. Fonden på ISK och fonden på depån kan ha olika avgift",
+    beskrivning: "Fondens totala årliga avgift, dras från aktierna. Har du redan pengarna i en fond på depån kan den ha en annan avgift än fonden på ISK",
     kalla: "Antagande (Småspararguiden): i nivå med en billig global indexfond",
   },
 

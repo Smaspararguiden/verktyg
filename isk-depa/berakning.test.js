@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { parametrar } from "./parametrar.js";
 import {
-  aktieandelIskSammaRisk, arForAr, berakna, dagensPengar, depaSkattVidForsaljning,
+  arForAr, berakna, dagensPengar, depaSkattVidForsaljning,
   forstaAretDepaBattre, iskSkatt, manadsranta, simulera,
 } from "./berakning.js";
 
@@ -164,12 +164,6 @@ test("sparkontot: räntan beskattas med 30 % varje år", () => {
   const rader = simulera(parametrar, grund({ kontoranta: 0.02, andelIsk: 0, andelDepa: 0 }), ettAr(0), 2);
   narall(rader[0].kontoIsk, 101400);
   narall(rader[1].kontoDepa, 101400 * 1.014);
-});
-
-test("aktieandel på ISK för samma risk som en given andel på depån", () => {
-  narall(aktieandelIskSammaRisk(1, 0.21), 0.79, 1e-12);
-  narall(aktieandelIskSammaRisk(1, 0.3), 0.7, 1e-12);
-  narall(aktieandelIskSammaRisk(1, 0), 1, 1e-12);
 });
 
 test("samma risk: efter kraschen förlorar 70 % på ISK lika mycket som 100 % på depån", () => {
