@@ -7,7 +7,8 @@ besökarens webbläsare. En WordPress-plugin skickar filerna från sajtens serve
 och lägger in verktyget där dess kortkod står. Det finns inget byggsteg.
 
 ```
-smaspararguiden-verktyg.php   pluginen: en kortkod per verktyg
+smaspararguiden-verktyg.php   pluginens huvud och skyddet mot två kopior
+pluginkod.php                 pluginen: en kortkod per verktyg
 <verktyg>/
   parametrar.js   alla antaganden, med beskrivning och källa
   berakning.js    beräkningsmodulen: parametrar + indata -> siffror
@@ -20,6 +21,8 @@ smaspararguiden-verktyg.php   pluginen: en kortkod per verktyg
   typsnitt/       Lato för förhandsvisningen, identisk kopia i varje verktyg
 apps-script/      skript som tar emot resultat och sparar dem i ett Google-ark
 tests/            tester som gäller flera verktyg eller pluginen
+publicering/      bygger zip-filen till WordPress
+.github/workflows/zip.yml   bygger zipen när en release publiceras
 ```
 
 Beräkningsmodulen importerar inget från visningen. Visningen anropar
@@ -32,13 +35,26 @@ Det verktygen delar, `delat.js` och `typsnitt/`, är kopior som
 ## Publicering
 
 Pluginen ligger i `wp-content/plugins/smaspararguiden-verktyg/` på sajten:
-`smaspararguiden-verktyg.php` och de filer som verktygen laddar, för ITP-snurran
+`smaspararguiden-verktyg.php`, `pluginkod.php` och de filer som verktygen laddar, för ITP-snurran
 `parametrar.js`, `berakning.js`, `visning.js`, `matning.js`, `facket.js`, `delat.js` och `stil.css`, och för
 fond eller ETF och ISK eller depå `parametrar.js`, `berakning.js`, `visning.js`,
 `delat.js` och `stil.css` i `fond-etf/` och `isk-depa/`. Den
 laddas upp som en zip-fil via Tillägg i WordPress, både första gången och vid
 varje uppdatering (DECISIONS.md 38). Zip-filen har filerna i en mapp som heter
 `smaspararguiden-verktyg`. Efter uppladdningen rensas sajtens cache i WordPress.
+
+Zip-filen byggs av `publicering/zip.js` (DECISIONS.md 51). Den tar med
+PHP-filerna och alla `.js`- och `.css`-filer i verktygens mappar utom
+testerna, och skriver versionen i pluginens huvud. När Andreas publicerar en
+release på GitHub kör `.github/workflows/zip.yml` testerna, bygger zipen med
+releasens tagg som version och lägger den på releasen. Den senaste finns alltid
+på https://github.com/Smaspararguiden/verktyg/releases/latest/download/smaspararguiden-verktyg.zip.
+
+`smaspararguiden-verktyg.php` innehåller bara pluginens huvud och ett skydd
+(DECISIONS.md 50): om en annan kopia av pluginen redan är laddad läser den inte
+in `pluginkod.php` och visar i stället en varning i adminpanelen. Skyddet måste
+ligga i en egen fil, eftersom PHP deklarerar en fils funktioner innan filen
+körs.
 
 Varje kortkod ger ett tomt element med verktygets klass och laddar dess
 `visning.js` som modul: `[itp_raknesnurra]` ger `sg-itp`,
