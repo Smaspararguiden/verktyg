@@ -203,7 +203,9 @@ på https://smaspararguiden.github.io/verktyg/fond-etf/. Samma uppdelning som de
 spread, valutavaxling, handlasISek }`. Den returnerar ETF:ens köpkostnader
 (`kop`), en rad per år och `brytpunkt`: det första året då ETF:en, såld det
 året, är värd minst lika mycket som fonden, eller `null` om det inte händer
-inom parameterfilens antal år. Varje rad har fondens värde, ETF:ens värde om
+inom parameterfilens antal år. `brytpunktExakt` är där kostnadslinjerna i
+diagrammet korsar varandra, ett brutet år mellan året före och `brytpunkt`.
+Varje rad har fondens värde, ETF:ens värde om
 den behålls och om den säljs, säljkostnaderna (`salj`), `skillnad` (såld ETF
 minus fond), alla avgifter som har betalats för båda (för ETF:en med köp- och
 säljkostnader) och den genomsnittliga årliga kostnaden (`arligKostnad()`: hur
@@ -211,12 +213,17 @@ mycket lägre avkastningen har blivit per år på grund av kostnaderna).
 `affarskostnader(indata, belopp)` ger courtage, halva spreaden och växling för
 en affär. Courtaget är `courtage(klass, belopp)`, procenten av beloppet men
 minst minimiavgiften. En fast avgift är procent 0 med avgiften som minimum.
+`billigasteKlass(klasser, belopp)` ger klassen med lägst courtage för
+beloppet.
 
-Courtageklasserna ligger i parameterfilen. Avkastningen är inget fält i
+Courtageklasserna ligger i parameterfilen, var och en med bank och om den
+gäller utanför Norden. Knapparna "Avanza" och "Nordnet" under menyn väljer
+bankens billigaste klass för köpbeloppet, bland klasserna för marknaden om
+banken har sådana. De egna alternativen står först i menyn. Avkastningen är inget fält i
 formuläret, utan tas från parameterfilen (DECISIONS.md 52). `visning.js` ritar
 formuläret, en mening om hur många år det tar innan ETF:en blir billigare, ett
-linjediagram i SVG med ett lodrätt streck och årtalet i stor stil vid
-brytpunkten, en siktlinje och en ruta som visar det år muspekaren är över, en
+linjediagram i SVG med ett lodrätt streck där linjerna korsar varandra och
+den punkten avrundad till närmaste år i stor stil bredvid (DECISIONS.md 53), en siktlinje och en ruta som visar det år muspekaren är över, en
 mening om vad ETF:en tjänar eller förlorar om den säljs efter parameterfilens
 `jamforelseAr`, och "Så har vi räknat". Tabellen med köp- och säljkostnaderna
 för det året och tabellen år för år med värden och avgifter ligger i hopfällda

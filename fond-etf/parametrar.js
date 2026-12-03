@@ -12,20 +12,21 @@ export const parametrar = {
     // Courtage for one trade is max(procent × belopp, minimum). A flat fee is
     // procent 0 with the fee as minimum. Avanza's classes for foreign
     // exchanges are left out: their minimum is in euro or pound, and for now
-    // the tool counts everything in kronor.
+    // the tool counts everything in kronor. bank and utland tell the button
+    // "Välj bästa courtage-nivå" which classes to choose among.
     varde: [
-      { id: "avanza-mini", namn: "Avanza Mini", procent: 0.0025, minimum: 1 },
-      { id: "avanza-small", namn: "Avanza Small", procent: 0.0015, minimum: 39 },
-      { id: "avanza-medium", namn: "Avanza Medium", procent: 0.00069, minimum: 69 },
-      { id: "avanza-fast", namn: "Avanza Fast Pris", procent: 0.00045, minimum: 99 },
-      { id: "nordnet-mini", namn: "Nordnet Mini, Norden", procent: 0.0025, minimum: 1 },
-      { id: "nordnet-liten", namn: "Nordnet Liten, Norden", procent: 0.0015, minimum: 39 },
-      { id: "nordnet-mellan", namn: "Nordnet Mellan, Norden", procent: 0.00069, minimum: 69 },
-      { id: "nordnet-fast", namn: "Nordnet Fast, Norden", procent: 0, minimum: 99 },
-      { id: "nordnet-mini-utland", namn: "Nordnet Mini, utanför Norden", procent: 0.0025, minimum: 9 },
-      { id: "nordnet-liten-utland", namn: "Nordnet Liten, utanför Norden", procent: 0.0015, minimum: 49 },
-      { id: "nordnet-mellan-utland", namn: "Nordnet Mellan, utanför Norden", procent: 0.00089, minimum: 69 },
-      { id: "nordnet-fast-utland", namn: "Nordnet Fast, utanför Norden", procent: 0.00079, minimum: 99 },
+      { id: "avanza-mini", namn: "Avanza Mini", procent: 0.0025, minimum: 1, bank: "avanza", utland: false },
+      { id: "avanza-small", namn: "Avanza Small", procent: 0.0015, minimum: 39, bank: "avanza", utland: false },
+      { id: "avanza-medium", namn: "Avanza Medium", procent: 0.00069, minimum: 69, bank: "avanza", utland: false },
+      { id: "avanza-fast", namn: "Avanza Fast Pris", procent: 0.00045, minimum: 99, bank: "avanza", utland: false },
+      { id: "nordnet-mini", namn: "Nordnet Mini, Norden", procent: 0.0025, minimum: 1, bank: "nordnet", utland: false },
+      { id: "nordnet-liten", namn: "Nordnet Liten, Norden", procent: 0.0015, minimum: 39, bank: "nordnet", utland: false },
+      { id: "nordnet-mellan", namn: "Nordnet Mellan, Norden", procent: 0.00069, minimum: 69, bank: "nordnet", utland: false },
+      { id: "nordnet-fast", namn: "Nordnet Fast, Norden", procent: 0, minimum: 99, bank: "nordnet", utland: false },
+      { id: "nordnet-mini-utland", namn: "Nordnet Mini, utanför Norden", procent: 0.0025, minimum: 9, bank: "nordnet", utland: true },
+      { id: "nordnet-liten-utland", namn: "Nordnet Liten, utanför Norden", procent: 0.0015, minimum: 49, bank: "nordnet", utland: true },
+      { id: "nordnet-mellan-utland", namn: "Nordnet Mellan, utanför Norden", procent: 0.00089, minimum: 69, bank: "nordnet", utland: true },
+      { id: "nordnet-fast-utland", namn: "Nordnet Fast, utanför Norden", procent: 0.00079, minimum: 99, bank: "nordnet", utland: true },
     ],
     enhet: "courtageklasser",
     beskrivning: "Courtage för en affär med ETF:er: en procent av beloppet, men minst minimiavgiften. Avanzas klasser gäller ETF:er på Stockholmsbörsen. Nordnets avgifter utanför Norden gäller bland annat Xetra, London, Amsterdam och Paris",

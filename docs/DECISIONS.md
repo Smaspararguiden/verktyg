@@ -751,3 +751,16 @@ om året, står i parameterfilen och nämns i hjälptexten under beloppet.
 Andreas bedömde att den inte påverkar svaret så mycket att den behöver ett
 fält. För exemplet med Avanza Global, Lysas ETF och Avanza Mini är brytpunkten
 år 16 med 0, 3 och 5 % avkastning, och år 17 med 8 %. Ett fält färre gör formuläret lättare att förstå.
+
+## 53. Fond eller ETF: brytpunkten visas avrundad till närmaste år (2026-12-03)
+
+Strecket i diagrammet ligger där fondens och ETF:ens kostnadslinjer korsar
+varandra, ofta mitt i ett år. Texten bredvid strecket, slutsatsen och kolumnen
+"Lönar sig efter" i artikeln om Lysas ETF visar den punkten avrundad till
+närmaste år, så att texten och strecket hör ihop. Andreas valde det.
+
+Texten kan därför säga ett år då fonden fortfarande är något billigare om man
+säljer. För Avanza Global mot Lysas ETF med Avanza Medium och 100 000 kr korsar
+linjerna vid 6,3 år, så texten säger 6 år. Säljer man då är ETF:en värd 13 kr
+mindre än fonden, och först år 7 är den värd mer. Tabellen år för år markerar
+fortfarande det första hela året då ETF:en är värd mer.

@@ -8,7 +8,7 @@
 // tools, so a later WordPress upload is never mixed with cached modules.
 const versionsfraga = new URL(import.meta.url).search;
 const { parametrar: p } = await import(`./parametrar.js${versionsfraga}`);
-const { berakna, courtage } = await import(`./berakning.js${versionsfraga}`);
+const { berakna, courtage, billigasteKlass } = await import(`./berakning.js${versionsfraga}`);
 const { html, procent, kronor } = await import(`./delat.js${versionsfraga}`);
 
 const rot = document.querySelector(".sg-fondetf");
@@ -20,11 +20,13 @@ const procenttal = (andel) =>
 const EGEN_PROCENT = "egen-procent";
 const EGEN_FAST = "egen-fast";
 
-const valCourtage = p.courtageklasser.varde
-  .map((k) => `<option value="${html(k.id)}"${k.id === p.standardCourtage.varde ? " selected" : ""}>${html(k.namn)}</option>`)
-  .join("") +
+// The user's own courtage first, for those with neither Avanza nor Nordnet.
+const valCourtage =
   `<option value="${EGEN_PROCENT}">Eget: procent med minimiavgift</option>` +
-  `<option value="${EGEN_FAST}">Eget: fast avgift per affär</option>`;
+  `<option value="${EGEN_FAST}">Eget: fast avgift per affär</option>` +
+  p.courtageklasser.varde
+    .map((k) => `<option value="${html(k.id)}"${k.id === p.standardCourtage.varde ? " selected" : ""}>${html(k.namn)}</option>`)
+    .join("");
 
 rot.innerHTML = `
   <form autocomplete="off">
@@ -54,6 +56,11 @@ rot.innerHTML = `
         <label>Courtage
           <select name="courtageklass">${valCourtage}</select>
         </label>
+        <div class="snabbval">
+          <span>Välj bästa courtage-nivå för den här affären:</span>
+          <button type="button" data-bank="avanza">Avanza</button>
+          <button type="button" data-bank="nordnet">Nordnet</button>
+        </div>
         <div class="rad" data-egen-procent hidden>
           <label>Courtage (%)
             <input name="egenProcent" inputmode="decimal" value="0,25">
@@ -176,16 +183,20 @@ function courtageText(klass, belopp) {
   return `${regel}. För ditt belopp blir det ${kronor(courtage(klass, belopp))} när du köper. När du säljer räknas courtaget på vad innehavet är värt då.`;
 }
 
+// The break-even shown in text: where the cost lines cross, rounded to the
+// nearest year (DECISIONS.md 53).
+const avrundadBrytpunkt = (resultat) =>
+  resultat.brytpunktExakt === null ? null : Math.round(resultat.brytpunktExakt);
+
 function slutsats(resultat, indata) {
-  const ar = resultat.brytpunkt;
   const horisont = p.antalAr.varde;
-  if (ar === null) {
+  if (resultat.brytpunkt === null) {
     return indata.etfAvgift >= indata.fondAvgift
       ? "ETF:en har lika hög eller högre årlig avgift än fonden, så den blir aldrig billigare."
       : `Fonden är billigare i alla ${horisont} år.`;
   }
-  if (ar === 1) return "ETF:en är billigare än fonden redan första året.";
-  return `Det tar ${ar} år innan ETF:en blir billigare.`;
+  if (resultat.brytpunkt === 1) return "ETF:en är billigare än fonden redan första året.";
+  return `Det tar ${avrundadBrytpunkt(resultat)} år innan ETF:en blir billigare.`;
 }
 
 // What the ETF gains or loses against the fund after the parameter file's
@@ -234,15 +245,16 @@ function skala(ar) {
 
 // The break-even year as a vertical line with the year in large type beside
 // it, on the side with more room. Empty when the ETF never gets cheaper.
-function brytlinje(brytar, x) {
+// The line sits where the cost lines cross; the label is that, rounded.
+function brytlinje(brytar, exakt, x) {
   if (brytar === null) return "";
-  const bx = x(brytar);
+  const bx = x(exakt);
   const hoger = bx < (M.v + B - M.h) / 2;
   return `<line class="brytlinje" x1="${bx}" x2="${bx}" y1="${M.o}" y2="${H - M.u}"/>
     <text class="brytar" x="${bx + (hoger ? 10 : -10)}" y="${M.o + 30}" text-anchor="${hoger ? "start" : "end"}">${brytar} år</text>`;
 }
 
-function diagram(ar, brytar) {
+function diagram(ar, brytar, exakt) {
   const { n, ystep, ymax, x, y } = skala(ar);
 
   const decimaler = ystep < 0.0001 ? 3 : 2;
@@ -269,7 +281,7 @@ function diagram(ar, brytar) {
     <line class="baslinje" x1="${M.v}" x2="${B - M.h}" y1="${y(0)}" y2="${y(0)}"/>
     ${xetiketter}
     <text class="axel" x="${(M.v + B - M.h) / 2}" y="${H - 2}" text-anchor="middle">År</text>
-    ${brytlinje(brytar, x)}
+    ${brytlinje(brytar, exakt, x)}
     <path class="linje fond" d="${linje("fondKostnad")}"/>
     <path class="linje etf" d="${linje("etfKostnad")}"/>
     <text class="etikett" x="${B - M.h + 8}" y="${yFond + 4}">Fonden</text>
@@ -381,7 +393,7 @@ function uppdatera() {
   rot.querySelector("[data-slutsats]").textContent = slutsats(r, indata);
   const behallare = rot.querySelector("[data-diagram]");
   anpassaStorlek(behallare);
-  behallare.innerHTML = diagram(r.ar, r.brytpunkt);
+  behallare.innerHTML = diagram(r.ar, avrundadBrytpunkt(r), r.brytpunktExakt);
   kopplaHovring(behallare, r.ar);
   rot.querySelector("[data-vinst]").textContent = vinstText(r, indata.belopp);
   const forsaljning = r.ar[Math.min(p.jamforelseAr.varde, r.ar.length) - 1];
@@ -421,6 +433,21 @@ function visaParametrar() {
       kostnaden är hur mycket lägre avkastningen har blivit per år på grund
       av kostnaderna, med ETF:en såld det året.</p>
     <table><tbody>${rader}</tbody></table>`;
+}
+
+// "Välj bästa courtage-nivå": the bank's class with the lowest courtage for
+// the amount, among its classes for the market the ETF trades on when the bank
+// has classes for it (Avanza's foreign classes are not in the parameter file).
+for (const knapp of rot.querySelectorAll("[data-bank]")) {
+  knapp.addEventListener("click", () => {
+    const belopp = talFran(falt("belopp").value);
+    if (!Number.isFinite(belopp) || belopp <= 0) return;
+    const bankens = p.courtageklasser.varde.filter((k) => k.bank === knapp.dataset.bank);
+    const utland = !falt("handlasISek").checked;
+    const marknadens = bankens.filter((k) => k.utland === utland);
+    falt("courtageklass").value = billigasteKlass(marknadens.length ? marknadens : bankens, belopp).id;
+    uppdatera();
+  });
 }
 
 form.addEventListener("input", uppdatera);
