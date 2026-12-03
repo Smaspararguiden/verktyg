@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { parametrar } from "./parametrar.js";
-import { affarskostnader, arligKostnad, berakna, courtage } from "./berakning.js";
+import { affarskostnader, arligKostnad, berakna, billigasteKlass, courtage } from "./berakning.js";
 
 const narall = (a, b, tolerans = 1e-9) =>
   assert.ok(Math.abs(a - b) <= tolerans, `${a} är inte nära ${b}`);
@@ -116,4 +116,44 @@ test("exemplet: Avanza Global mot Lysas ETF med Avanza Mini, 100 000 kr och 5 %"
   assert.equal(Math.round(ar[9].skillnad), -354);
   assert.ok(p.jamforelseAr.varde >= 1);
   assert.ok(p.jamforelseAr.varde <= p.antalAr.varde);
+});
+
+test("exakt brytpunkt: där kostnadslinjerna korsar varandra, mellan året före och brytpunkten", () => {
+  const p = parametrar;
+  const indata = (belopp, id) => ({
+    belopp, avkastning: p.avkastning.varde, fondAvgift: p.fondAvgift.varde, etfAvgift: p.etfAvgift.varde,
+    courtage: klass(id), spread: p.spread.varde, valutavaxling: 0, handlasISek: true,
+  });
+  const { ar, brytpunkt, brytpunktExakt } = berakna(p, indata(100000, "avanza-medium"));
+  assert.equal(brytpunkt, 7);
+  assert.ok(brytpunktExakt > 6 && brytpunktExakt < 7);
+  // On the straight lines between year 6 and 7 the two costs are equal there.
+  const andel = brytpunktExakt - 6;
+  const linje = (nyckel) => ar[5][nyckel] + andel * (ar[6][nyckel] - ar[5][nyckel]);
+  narall(linje("fondKostnad"), linje("etfKostnad"));
+
+  // Cheaper already the first year: the line is at year 1.
+  const forsta = berakna(p, { ...indata(1000000, "nordnet-fast"), fondAvgift: 0.0019 });
+  assert.equal(forsta.brytpunkt, 1);
+  assert.equal(forsta.brytpunktExakt, 1);
+
+  const ingen = berakna(p, { ...indata(100000, "avanza-mini"), etfAvgift: p.fondAvgift.varde });
+  assert.equal(ingen.brytpunkt, null);
+  assert.equal(ingen.brytpunktExakt, null);
+});
+
+test("billigaste courtageklassen för beloppet, bland en banks klasser", () => {
+  const avanza = parametrar.courtageklasser.varde.filter((k) => k.bank === "avanza");
+  const nordnet = parametrar.courtageklasser.varde.filter((k) => k.bank === "nordnet" && !k.utland);
+  assert.equal(billigasteKlass(avanza, 10000).id, "avanza-mini");
+  assert.equal(billigasteKlass(avanza, 50000).id, "avanza-medium");
+  assert.equal(billigasteKlass(avanza, 500000).id, "avanza-fast");
+  assert.equal(billigasteKlass(nordnet, 10000).id, "nordnet-mini");
+  assert.equal(billigasteKlass(nordnet, 100000).id, "nordnet-mellan");
+  assert.equal(billigasteKlass(nordnet, 1000000).id, "nordnet-fast");
+  // Every class belongs to Avanza or Nordnet, so the buttons can find it.
+  for (const k of parametrar.courtageklasser.varde) {
+    assert.ok(["avanza", "nordnet"].includes(k.bank));
+    assert.equal(typeof k.utland, "boolean");
+  }
 });

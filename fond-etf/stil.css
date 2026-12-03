@@ -60,6 +60,19 @@
 .sg-fondetf .rad { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .sg-fondetf .rad input:not([type=checkbox]) { width: 8em; }
 
+.sg-fondetf .snabbval { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: -2px 0 10px; font-size: 0.9em; }
+.sg-fondetf .snabbval span { color: var(--dampad); flex-basis: 100%; }
+.sg-fondetf .snabbval button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--accent);
+  cursor: pointer;
+}
+.sg-fondetf .snabbval button:hover { background: var(--accent); color: #fff; }
+
 .sg-fondetf .meddelande.varning {
   border-left: 4px solid var(--gul);
   background: #fdf6e3;

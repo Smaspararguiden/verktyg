@@ -14,6 +14,12 @@ export function courtage(klass, belopp) {
   return Math.max(klass.procent * belopp, klass.minimum);
 }
 
+// The class in `klasser` with the lowest courtage for a trade of `belopp`
+// kronor. On a tie the first one in the list wins.
+export function billigasteKlass(klasser, belopp) {
+  return klasser.reduce((bast, k) => (courtage(k, belopp) < courtage(bast, belopp) ? k : bast));
+}
+
 // The ETF's costs for one trade of `belopp` kronor: courtage, half the spread
 // and currency exchange.
 // indata: { courtage: { procent, minimum }, spread, valutavaxling, handlasISek }.
@@ -52,6 +58,9 @@ export function arligKostnad(varde, belopp, avkastning, ar) {
 //                 counted as sold that year
 // brytpunkt is the first year when the sold ETF is worth at least as much as
 // the fund, or null if that does not happen within the parameter file's years.
+// brytpunktExakt is where the two cost lines cross when each year's values are
+// joined by straight lines, as in the chart: a fraction of a year between
+// brytpunkt − 1 and brytpunkt. It is 1 when brytpunkt is 1, and null with it.
 export function berakna(parametrar, indata) {
   const { belopp, avkastning } = indata;
   const kop = affarskostnader(indata, belopp);
@@ -85,5 +94,18 @@ export function berakna(parametrar, indata) {
   // The small margin keeps a break-even that lands exactly on a year, but is
   // computed a hair below zero, on that year.
   const forsta = ar.find((r) => r.skillnad >= -1e-6 * belopp);
-  return { kop, ar, brytpunkt: forsta ? forsta.ar : null };
+  return {
+    kop, ar,
+    brytpunkt: forsta ? forsta.ar : null,
+    brytpunktExakt: forsta ? exaktBrytpunkt(ar, forsta.ar) : null,
+  };
+}
+
+// The crossing of the straight lines between year t − 1 and year t.
+function exaktBrytpunkt(ar, t) {
+  if (t === 1) return 1;
+  const fore = ar[t - 2].fondKostnad - ar[t - 2].etfKostnad;
+  const efter = ar[t - 1].fondKostnad - ar[t - 1].etfKostnad;
+  if (efter <= fore) return t;
+  return Math.min(t, t - 1 + -fore / (efter - fore));
 }
