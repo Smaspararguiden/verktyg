@@ -95,6 +95,8 @@
 .sg-fondetf .diagram .punkt { stroke: #fff; stroke-width: 2; }
 .sg-fondetf .diagram .punkt.fond { fill: var(--fond); }
 .sg-fondetf .diagram .punkt.etf { fill: var(--etf); }
+.sg-fondetf .diagram .brytlinje { stroke: var(--mork); stroke-width: 1.5; }
+.sg-fondetf .diagram .brytar { fill: var(--mork); font-size: 28px; font-weight: 700; }
 .sg-fondetf .diagram .traffyta { fill: transparent; cursor: crosshair; }
 .sg-fondetf .diagram .tips {
   position: absolute;

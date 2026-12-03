@@ -630,7 +630,7 @@ säljer har skäl att låta bli. Andelen 20 % står i parameterfilen.
 Ersätter 43. Fonden och ETF:en växer med samma avkastning varje år, 5 % som
 exempel: aktiemarknadens avkastning efter inflation och ISK-skatt, före
 fondernas avgifter. Besökaren kan ändra den i fältet "Avkastning minus
-ISK-skatt", och värdet står i parameterfilen.
+ISK-skatt", och värdet står i parameterfilen. Fältet togs bort i 52.
 
 Med noll avkastning gick det inte att visa vad fonden och ETF:en är värda år
 för år, och Andreas ville se just det: värdet om ETF:en säljs, skillnaden mot
@@ -743,3 +743,11 @@ för hand.
 Den senaste zipen finns alltid på samma adress, så den som laddar upp, Andreas
 eller sajtens webbansvarig, hämtar den därifrån. Skriptet använder bara Nodes
 egna moduler, som resten av repot.
+
+## 52. Fond eller ETF: avkastningen går inte att ändra på sidan (2026-12-03)
+
+Fältet "Avkastning minus ISK-skatt" från 46 är borttaget. Avkastningen, 5 %
+om året, står i parameterfilen och nämns i hjälptexten under beloppet.
+Andreas bedömde att den inte påverkar svaret så mycket att den behöver ett
+fält. För exemplet med Avanza Global, Lysas ETF och Avanza Mini är brytpunkten
+år 16 med 0, 3 och 5 % avkastning, och år 17 med 8 %. Ett fält färre gör formuläret lättare att förstå.

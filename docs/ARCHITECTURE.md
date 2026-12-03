@@ -212,12 +212,15 @@ mycket lägre avkastningen har blivit per år på grund av kostnaderna).
 en affär. Courtaget är `courtage(klass, belopp)`, procenten av beloppet men
 minst minimiavgiften. En fast avgift är procent 0 med avgiften som minimum.
 
-Courtageklasserna ligger i parameterfilen. `visning.js` ritar formuläret,
-ett linjediagram i SVG med en siktlinje och en ruta som visar det år
-muspekaren är över, en mening om vad ETF:en tjänar eller förlorar om den
-säljs efter parameterfilens `jamforelseAr`, en tabell med köp- och
-säljkostnaderna för det året, en tabell år för år med värden och avgifter,
-och "Så har vi räknat". Diagrammet ritas i rutans egen bredd, så att texten
+Courtageklasserna ligger i parameterfilen. Avkastningen är inget fält i
+formuläret, utan tas från parameterfilen (DECISIONS.md 52). `visning.js` ritar
+formuläret, en mening om hur många år det tar innan ETF:en blir billigare, ett
+linjediagram i SVG med ett lodrätt streck och årtalet i stor stil vid
+brytpunkten, en siktlinje och en ruta som visar det år muspekaren är över, en
+mening om vad ETF:en tjänar eller förlorar om den säljs efter parameterfilens
+`jamforelseAr`, och "Så har vi räknat". Tabellen med köp- och säljkostnaderna
+för det året och tabellen år för år med värden och avgifter ligger i hopfällda
+rutor. Diagrammet ritas i rutans egen bredd, så att texten
 behåller sin storlek på mobilen, och ritas om när bredden ändras. Inget skickas
 från sidan.
 
