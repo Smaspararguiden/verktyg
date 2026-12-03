@@ -525,6 +525,9 @@ på vinst räknas på nominella belopp. Depån säljs vid varje tidshorisont, s�
 alla siffror är vad som blir kvar efter all skatt. ISK-skatten förenklades
 sedan till värdet 1 januari, se 41.
 
+Samma pengar och samma risk ersattes av en jämförelse med användarens siffror,
+se 47.
+
 ## 40. Verktygen hålls isär, och det de delar kopieras (2026-11-25)
 
 Varje verktyg ligger i en egen mapp och laddar inget från ett annat verktygs
@@ -569,6 +572,8 @@ De exakta sätten finns kvar som två val på sidan: Skatteverkets kapitalunderl
 varje månad på det aktuella värdet. Med dem går det att stämma av mot andra
 kalkylatorer, till exempel Rika tillsammans, som räknar ISK-skatten på
 kvartalsvärden.
+
+Ersatt av 47: de exakta sätten togs bort.
 
 ## 43. Fond eller ETF: kostnaderna summeras som om innehavet inte växer (2026-11-27)
 
@@ -640,3 +645,35 @@ visar fortfarande den genomsnittliga årliga kostnaden, nu som hur mycket lägre
 avkastningen har blivit per år på grund av kostnaderna, med ETF:en såld det
 året. Med noll avkastning blir det nästan samma tal som förut. Avgifterna dras
 på värdet i början av varje år.
+
+## 47. ISK eller depå: en jämförelse med användarens siffror (2026-12-03)
+
+Ersätter 42 och delar av 39. Snurran gjordes om efter artiklarna till
+Småspararguiden och Aktiespararna, när Andreas ville att den skulle gå att
+känna igen från texterna och vara lättare att förstå.
+
+Jämförelserna "samma pengar" och "samma risk" togs bort. 70 % på ISK mot 89 %
+på depå gick inte att förstå. I stället finns en jämförelse år för år med
+användarens egen årliga avkastning, och en tabell med scenarierna i
+parameterfilen. Båda använder användarens belopp, aktieandelar, skatter,
+avgifter och förlustavdrag. Bara avkastningen skiljer. Hjälptexten under
+aktieandelarna säger vilken andel på ISK som har samma risk som andelen på
+depån. Kraschen är nu artiklarnas: 30 % ner första året, sedan 8 %.
+
+ISK-skatten och avgiften räknas bara på värdet 1 januari. De exakta sätten
+från 42 togs bort, eftersom de gjorde formuläret svårare för små skillnader.
+
+Fonden på ISK och fonden på depån kan ha olika avgift. Startbeloppet kan redan
+ligga i en fond på depån med en vinst som inte är beskattad. Då anger man vad
+fonden köptes för. ISK-alternativet säljer allt och betalar skatten innan
+pengarna sätts in på ISK. Depåalternativet säljer bara det som ska till
+sparkontot. Med det går det att räkna på frågan "jag har en gammal fond på
+depån, ska jag byta?".
+
+Hur stor del av en förlust som kommer tillbaka väljs bland 30 %, 21 %, 14,7 %
+och 0 %. 21 % gäller bara så länge underskottet av kapital, räntor på bolån
+inräknade, är högst 100 000 kr per år. Över gränsen ger underskottet 21 %
+skattereduktion i stället för 30 %, alltså 14,7 % av förlusten. Det hade vi
+missat i både snurran och artiklarna. Ett belopp som räknar med att en del av
+en förlust kommer tillbaka får en stjärna, och under tabellen står villkoren
+för det valda avdraget.
