@@ -658,12 +658,13 @@ användarens egen årliga avkastning, och en tabell med scenarierna i
 parameterfilen. Båda använder användarens belopp, aktieandelar, skatter,
 avgifter och förlustavdrag. Bara avkastningen skiljer. Hjälptexten under
 aktieandelarna säger vilken andel på ISK som har samma risk som andelen på
-depån. Kraschen är nu artiklarnas: 30 % ner första året, sedan 8 %.
+depån (en fast tumregel sedan 48). Kraschen är nu artiklarnas: 30 % ner första året, sedan 8 %.
 
 ISK-skatten och avgiften räknas bara på värdet 1 januari. De exakta sätten
 från 42 togs bort, eftersom de gjorde formuläret svårare för små skillnader.
 
-Fonden på ISK och fonden på depån kan ha olika avgift. Startbeloppet kan redan
+Fonden på ISK och fonden på depån kan ha olika avgift (bara för pengar som
+redan står på en depå, se 48). Startbeloppet kan redan
 ligga i en fond på depån med en vinst som inte är beskattad. Då anger man vad
 fonden köptes för. ISK-alternativet säljer allt och betalar skatten innan
 pengarna sätts in på ISK. Depåalternativet säljer bara det som ska till
@@ -677,3 +678,21 @@ skattereduktion i stället för 30 %, alltså 14,7 % av förlusten. Det hade vi
 missat i både snurran och artiklarna. Ett belopp som räknar med att en del av
 en förlust kommer tillbaka får en stjärna, och under tabellen står villkoren
 för det valda avdraget.
+
+## 48. ISK eller depå: "Jag har pengarna i depå idag" (2026-12-03)
+
+Fälten "Köpt för" och en avgift per konto behövs bara för pengar som redan står
+i en fond på en depå. För alla andra gjorde de formuläret svårare. De syns nu
+bara när kryssrutan "Jag har pengarna i depå idag" är ikryssad. Annars finns en
+enda avgift som gäller fonden på båda kontona, och pengarna räknas som nya,
+köpta för startbeloppet.
+
+Hjälptexten under aktieandelarna är en fast tumregel i stället för en uträknad
+andel: med 21 % av förlusterna tillbaka ger 100 % aktier på depå ungefär samma
+risk som 75 % aktier på ISK. Den uträknade andelen, 79 %, tog inte hänsyn till
+ISK-skatten och räntan på sparkontot. 75 % ligger i spannet 70–80 % som
+artiklarna använder, och en fast mening är lättare att läsa.
+
+Meningen om kapitalunderlaget i formuläret togs bort. Förenklingen, värdet
+1 januari i stället för Skatteverkets kvartalssnitt plus insättningar, står i
+"Så har vi räknat".

@@ -143,7 +143,10 @@ för år 0 (det som blir kvar om allt säljs i dag) och sedan `simulera()`s rade
 med ISK:s och depåns värde också i dagens penningvärde (`dagensPengar()`, med
 inflationen i parameterfilen).
 
-`visning.js` ritar formuläret med startvärden från parameterfilen, tabellen
+`visning.js` ritar formuläret med startvärden från parameterfilen. "Köpt för"
+och en avgift per konto syns bara när "Jag har pengarna i depå idag" är
+ikryssad; annars får båda kontona samma avgift och `omkostnad` blir
+startbeloppet (DECISIONS.md 48). Sedan ritar den tabellen
 "Jämförelse, år för år", tabellen "Jämförelse i olika scenarier" (scenarier
 mot tidshorisonter) och "Så har vi räknat" från parameterfilen. Belopp som
 räknar med förlustavdrag får en stjärna, och under tabellen står villkoren för
