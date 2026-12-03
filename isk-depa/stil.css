@@ -1,7 +1,8 @@
 /* Styles for the ISK vs depå simulator. Every rule is scoped to the
-   .sg-iskdepa element, so nothing here reaches the rest of the page. Follows
-   the ITP calculator: headings, text and tables are left to the page, and
-   the colours are taken from smaspararguiden.se. */
+   .sg-iskdepa element, so nothing here reaches the rest of the page. Headings
+   and text are left to the page, and the colours are taken from
+   smaspararguiden.se. Tables are styled here, since the site's theme gives
+   them no padding or lines and the tables are wide (DECISIONS.md 54). */
 
 .sg-iskdepa {
   --dampad: #42728a;
@@ -57,6 +58,24 @@
   border-radius: 6px;
 }
 
+/* Tables get their own look, whatever the theme does to tables. Cells take
+   the table's font and size, so a theme's larger header cells do not win. */
+.sg-iskdepa table { width: 100%; border-collapse: collapse; border: none; font-size: 0.9em; margin: 0; }
+.sg-iskdepa th, .sg-iskdepa td {
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  border-bottom: 1px solid var(--kant);
+  vertical-align: top;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+  color: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.sg-iskdepa th { font-weight: 700; }
 /* Wide tables scroll inside their box instead of widening the page. */
 .sg-iskdepa .tabell { overflow-x: auto; margin-bottom: 16px; }
 .sg-iskdepa .tabell table { min-width: 640px; }
@@ -84,4 +103,6 @@
 
 .sg-iskdepa .parametrar { margin-top: 24px; }
 .sg-iskdepa .parametrar summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+/* The theme draws a box round a summary after a click; keep it for keyboard use only. */
+.sg-iskdepa .parametrar summary:focus:not(:focus-visible) { outline: none; }
 .sg-iskdepa .kalla { color: var(--dampad); font-size: 0.85em; }
