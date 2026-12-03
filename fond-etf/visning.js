@@ -183,16 +183,20 @@ function courtageText(klass, belopp) {
   return `${regel}. För ditt belopp blir det ${kronor(courtage(klass, belopp))} när du köper. När du säljer räknas courtaget på vad innehavet är värt då.`;
 }
 
+// The break-even shown in text: where the cost lines cross, rounded to the
+// nearest year (DECISIONS.md 53).
+const avrundadBrytpunkt = (resultat) =>
+  resultat.brytpunktExakt === null ? null : Math.round(resultat.brytpunktExakt);
+
 function slutsats(resultat, indata) {
-  const ar = resultat.brytpunkt;
   const horisont = p.antalAr.varde;
-  if (ar === null) {
+  if (resultat.brytpunkt === null) {
     return indata.etfAvgift >= indata.fondAvgift
       ? "ETF:en har lika hög eller högre årlig avgift än fonden, så den blir aldrig billigare."
       : `Fonden är billigare i alla ${horisont} år.`;
   }
-  if (ar === 1) return "ETF:en är billigare än fonden redan första året.";
-  return `Det tar ${ar} år innan ETF:en blir billigare.`;
+  if (resultat.brytpunkt === 1) return "ETF:en är billigare än fonden redan första året.";
+  return `Det tar ${avrundadBrytpunkt(resultat)} år innan ETF:en blir billigare.`;
 }
 
 // What the ETF gains or loses against the fund after the parameter file's
@@ -241,7 +245,7 @@ function skala(ar) {
 
 // The break-even year as a vertical line with the year in large type beside
 // it, on the side with more room. Empty when the ETF never gets cheaper.
-// The line sits where the cost lines cross; the label is the whole year.
+// The line sits where the cost lines cross; the label is that, rounded.
 function brytlinje(brytar, exakt, x) {
   if (brytar === null) return "";
   const bx = x(exakt);
@@ -389,7 +393,7 @@ function uppdatera() {
   rot.querySelector("[data-slutsats]").textContent = slutsats(r, indata);
   const behallare = rot.querySelector("[data-diagram]");
   anpassaStorlek(behallare);
-  behallare.innerHTML = diagram(r.ar, r.brytpunkt, r.brytpunktExakt);
+  behallare.innerHTML = diagram(r.ar, avrundadBrytpunkt(r), r.brytpunktExakt);
   kopplaHovring(behallare, r.ar);
   rot.querySelector("[data-vinst]").textContent = vinstText(r, indata.belopp);
   const forsaljning = r.ar[Math.min(p.jamforelseAr.varde, r.ar.length) - 1];

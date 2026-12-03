@@ -223,7 +223,7 @@ banken har sådana. De egna alternativen står först i menyn. Avkastningen är 
 formuläret, utan tas från parameterfilen (DECISIONS.md 52). `visning.js` ritar
 formuläret, en mening om hur många år det tar innan ETF:en blir billigare, ett
 linjediagram i SVG med ett lodrätt streck där linjerna korsar varandra och
-brytpunktens hela år i stor stil bredvid, en siktlinje och en ruta som visar det år muspekaren är över, en
+den punkten avrundad till närmaste år i stor stil bredvid (DECISIONS.md 53), en siktlinje och en ruta som visar det år muspekaren är över, en
 mening om vad ETF:en tjänar eller förlorar om den säljs efter parameterfilens
 `jamforelseAr`, och "Så har vi räknat". Tabellen med köp- och säljkostnaderna
 för det året och tabellen år för år med värden och avgifter ligger i hopfällda
