@@ -196,15 +196,15 @@ function fotnot(medStjarna, avdrag) {
 function arTabell(rader, brytar) {
   const tecken = (x) => (x >= 0 ? "+" : "−");
   const tabellrader = rader.map((r) => {
-    const depaVinner = r.depaTotalt > r.iskTotalt;
     const iskMinusDepa = r.iskTotalt - r.depaTotalt;
     const andel = iskMinusDepa / r.depaTotalt;
     const procentdel = Number.isFinite(andel) ? ` (${tecken(andel)}${procent(Math.abs(andel), 1)})` : "";
+    // The difference is what the table is about, so it is the bold column.
     return `<tr${r.ar === brytar ? ' class="brytar"' : ""}>
       <td>${r.ar}</td>
-      <td class="${depaVinner ? "" : "vinner"}">${belopp(r.iskTotalt, r.iskMedAvdrag)}</td>
-      <td class="${depaVinner ? "vinner" : ""}">${belopp(r.depaTotalt, r.depaMedAvdrag)}</td>
-      <td>${tecken(iskMinusDepa)}${kronor(Math.abs(iskMinusDepa))}${procentdel}</td>
+      <td>${belopp(r.iskTotalt, r.iskMedAvdrag)}</td>
+      <td>${belopp(r.depaTotalt, r.depaMedAvdrag)}</td>
+      <td class="vinner">${tecken(iskMinusDepa)}${kronor(Math.abs(iskMinusDepa))}${procentdel}</td>
       <td>${belopp(r.iskIDagensPengar, r.iskMedAvdrag)}</td>
       <td>${belopp(r.depaIDagensPengar, r.depaMedAvdrag)}</td>
       <td>${kronor(r.iskSkatt)}</td>
