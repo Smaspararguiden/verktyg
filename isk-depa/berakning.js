@@ -6,13 +6,16 @@
 // account: one with the equities on an ISK, one with them on a depå. The
 // simulation runs month by month in nominal kronor. Taxes are settled at the
 // end of each year; the depå is sold, and its gain taxed, at each horizon.
-// By default the ISK tax and the fund fee are both based on the value at the
-// start of the year, which is easy to follow and to check in a spreadsheet.
-// Two options switch to the exact ways: Skatteverket's quarterly capital base
-// and a fee taken every month (DECISIONS.md 42).
+// The ISK tax and the fund fees are based on the value at the start of the
+// year, which is easy to follow and to check in a spreadsheet (DECISIONS.md
+// 47).
+//
+// The start amount may already sit in a fund on a depå with an untaxed gain
+// (indata.omkostnad below the start amount). The ISK portfolio then sells it
+// all and pays the tax before the money goes onto the ISK; the depå portfolio
+// sells only the part that goes to the savings account.
 
 const MANADER = 12;
-const KVARTAL = 4;
 
 // ISK tax in kronor for a year's capital base.
 export function iskSkatt(kapitalunderlag, iskSkattesats, fribelopp) {
@@ -20,19 +23,11 @@ export function iskSkatt(kapitalunderlag, iskSkattesats, fribelopp) {
   return beskattat * iskSkattesats;
 }
 
-// Equity share on the depå that gives the same risk after tax as a given
-// share on the ISK. The state carries part of a loss on the depå, so the
-// saver carries only (1 - that part) of each krona in equities. Capped at
-// 100 %: going above needs borrowing, which is not modelled.
-export function aktieandelSammaRisk(andelIsk, statensAndelAvForlust) {
-  const andel = andelIsk / (1 - statensAndelAvForlust);
-  return { andel: Math.min(1, andel), begransad: andel > 1 };
-}
-
-// The other way round: the equity share on the ISK that gives the same risk
-// after tax as a given share on the depå. Never above the depå's share.
-export function aktieandelIskSammaRisk(andelDepa, statensAndelAvForlust) {
-  return andelDepa * (1 - statensAndelAvForlust);
+// The equity share on the ISK that gives the same risk after tax as a given
+// share on the depå: the state carries part of a loss on the depå, so the
+// saver carries only (1 - that part) of each krona in equities.
+export function aktieandelIskSammaRisk(andelDepa, andelAvForlustTillbaka) {
+  return andelDepa * (1 - andelAvForlustTillbaka);
 }
 
 // Monthly rate that compounds to the given yearly rate.
@@ -40,86 +35,84 @@ export function manadsranta(arlig) {
   return Math.pow(1 + arlig, 1 / MANADER) - 1;
 }
 
-// Monthly factor that leaves (1 - yearly fee) of the value after a year.
-export function manadsfaktorEfterAvgift(arligAvgift) {
-  return Math.pow(1 - arligAvgift, 1 / MANADER);
-}
-
-// Tax when the whole depå is sold: on the gain, or a refund on a loss. The
-// cost basis is never taken lower than the schablonmetoden's share of the
+// Tax when a holding on the depå is sold: on the gain, or a refund on a loss.
+// The cost basis is never taken lower than the schablonmetoden's share of the
 // sale price, since the seller picks that method whenever it gives the lower
 // tax (DECISIONS.md 45).
-export function depaSkattVidForsaljning(p, varde, omkostnad, statensAndelAvForlust) {
+export function depaSkattVidForsaljning(p, varde, omkostnad, andelAvForlustTillbaka) {
   const vinst = varde - Math.max(omkostnad, varde * p.schablonOmkostnad.varde);
-  return vinst >= 0 ? vinst * p.skattesatsKapital.varde : vinst * statensAndelAvForlust;
+  return vinst >= 0 ? vinst * p.skattesatsKapital.varde : vinst * andelAvForlustTillbaka;
 }
 
-// Runs one scenario for `antalAr` years with the given equity shares on the
-// ISK and the depå. Returns one row per year, with values at the end of the
-// year after that year's taxes; `depaEfterForsaljning` is what the depå
-// holds if it is sold then.
-export function simulera(p, indata, scenario, antalAr, andelIsk, andelDepa) {
+// Tax when a share of the start amount is sold out of the old fund. The cost
+// basis follows the same share (genomsnittsmetoden).
+function skattVidStart(p, indata, andelSald) {
+  if (andelSald <= 0) return 0;
+  return depaSkattVidForsaljning(p, indata.startbelopp * andelSald, indata.omkostnad * andelSald,
+    indata.andelAvForlustTillbaka);
+}
+
+// Runs one return path for `antalAr` years. Returns one row per year, with
+// values at the end of the year after that year's taxes; `depaEfterForsaljning`
+// is what the depå holds if it is sold then. `iskMedAvdrag` and
+// `depaMedAvdrag` mark the totals that count on getting part of a loss back.
+export function simulera(p, indata, scenario, antalAr) {
   const s = p.skattesatsKapital.varde;
+  const { andelIsk, andelDepa } = indata;
   const fribelopp = indata.medFribelopp ? p.fribelopp.varde : 0;
   const rKonto = manadsranta(indata.kontoranta);
-  // The fund's total fee comes off the equities on both accounts alike:
-  // every month if exact, otherwise once a year on the value at 1 January.
-  const efterAvgift = indata.avgiftManadsvis ? manadsfaktorEfterAvgift(indata.avgift) : 1;
 
-  let isk = indata.startbelopp * andelIsk;
-  let kontoIsk = indata.startbelopp * (1 - andelIsk);
+  // The start: the ISK portfolio sells the whole old holding, the depå
+  // portfolio only the part that goes to the savings account.
+  const skattStartIsk = skattVidStart(p, indata, 1);
+  const skattStartDepa = skattVidStart(p, indata, 1 - andelDepa);
+  const nettoIsk = indata.startbelopp - skattStartIsk;
+  let isk = nettoIsk * andelIsk;
+  let kontoIsk = nettoIsk * (1 - andelIsk);
   let depa = indata.startbelopp * andelDepa;
-  let kontoDepa = indata.startbelopp * (1 - andelDepa);
-  let omkostnad = depa;
+  let kontoDepa = indata.startbelopp * (1 - andelDepa) - skattStartDepa;
+  let omkostnad = indata.omkostnad * andelDepa;
   let insatt = indata.startbelopp;
 
   const rader = [];
   for (let ar = 1; ar <= antalAr; ar++) {
     const rAktier = manadsranta(ar === 1 ? scenario.forstaAret : scenario.ovrigaAr);
     const iskForstaJanuari = isk;
-    const depaFoerstaJanuari = depa;
-    let kvartalsvarden = 0;
-    let iskInsattIAr = 0;
+    const depaForstaJanuari = depa;
     let rantaIsk = 0;
     let rantaDepa = 0;
 
     for (let m = 0; m < MANADER; m++) {
-      // Skatteverket's capital base counts the value at each quarter's start.
-      if (m % (MANADER / KVARTAL) === 0) kvartalsvarden += isk;
-
       const insattning = indata.manadssparande;
       insatt += insattning;
       isk += insattning * andelIsk;
-      iskInsattIAr += insattning * andelIsk;
       kontoIsk += insattning * (1 - andelIsk);
       depa += insattning * andelDepa;
       omkostnad += insattning * andelDepa;
       kontoDepa += insattning * (1 - andelDepa);
 
-      isk *= (1 + rAktier) * efterAvgift;
-      depa *= (1 + rAktier) * efterAvgift;
+      isk *= 1 + rAktier;
+      depa *= 1 + rAktier;
       rantaIsk += kontoIsk * rKonto;
       kontoIsk *= 1 + rKonto;
       rantaDepa += kontoDepa * rKonto;
       kontoDepa *= 1 + rKonto;
     }
 
-    // Year-end fee (simple way) and taxes, taken from the accounts themselves.
-    const avgiftIsk = indata.avgiftManadsvis ? 0 : iskForstaJanuari * indata.avgift;
-    const avgiftDepa = indata.avgiftManadsvis ? 0 : depaFoerstaJanuari * indata.avgift;
+    // Year-end fees and taxes, taken from the accounts themselves.
+    const avgiftIsk = iskForstaJanuari * indata.avgiftIsk;
+    const avgiftDepa = depaForstaJanuari * indata.avgiftDepa;
     isk -= avgiftIsk;
     depa -= avgiftDepa;
-    const kapitalunderlag = indata.iskSkattKvartal
-      ? (kvartalsvarden + iskInsattIAr) / KVARTAL
-      : iskForstaJanuari;
+    const kapitalunderlag = iskForstaJanuari;
     const skattIsk = iskSkatt(kapitalunderlag, indata.iskSkattesats, fribelopp);
     isk -= skattIsk;
-    const fondskatt = indata.fonder ? depaFoerstaJanuari * p.fondSchablon.varde * s : 0;
+    const fondskatt = indata.fonder ? depaForstaJanuari * p.fondSchablon.varde * s : 0;
     depa -= fondskatt;
     kontoIsk -= rantaIsk * s;
     kontoDepa -= rantaDepa * s;
 
-    const skattForsaljning = depaSkattVidForsaljning(p, depa, omkostnad, indata.statensAndelAvForlust);
+    const skattForsaljning = depaSkattVidForsaljning(p, depa, omkostnad, indata.andelAvForlustTillbaka);
     const depaEfterForsaljning = depa - skattForsaljning;
     rader.push({
       ar,
@@ -138,41 +131,38 @@ export function simulera(p, indata, scenario, antalAr, andelIsk, andelDepa) {
       depaEfterForsaljning,
       kontoDepa,
       depaTotalt: depaEfterForsaljning + kontoDepa,
+      iskMedAvdrag: skattStartIsk < 0,
+      depaMedAvdrag: skattForsaljning < 0 || skattStartDepa < 0,
     });
   }
   return rader;
 }
 
-// One comparison (same money or same risk) for all scenarios.
-function jamforelse(p, indata, andelIsk, andelDepa, begransad) {
+// The scenarios of the parameter file with the user's own amounts, shares,
+// taxes and fees: every horizon for every scenario.
+// Indata: { startbelopp, omkostnad, manadssparande, iskSkattesats, kontoranta,
+// avgiftIsk, avgiftDepa, andelAvForlustTillbaka, andelIsk, andelDepa,
+// medFribelopp, fonder }.
+export function berakna(p, indata) {
   const horisonter = p.horisonter.varde;
   const langst = Math.max(...horisonter);
-  const scenarier = p.scenarier.varde.map((scenario) => {
-    const ar = simulera(p, indata, scenario, langst, andelIsk, andelDepa);
+  return p.scenarier.varde.map((scenario) => {
+    const ar = simulera(p, indata, scenario, langst);
     return {
       namn: scenario.namn,
-      ar,
-      horisonter: horisonter.map((h) => ({
-        ar: h,
-        isk: ar[h - 1].iskTotalt,
-        depa: ar[h - 1].depaTotalt,
-      })),
+      scenario,
+      horisonter: horisonter.map((h) => {
+        const rad = ar[h - 1];
+        return {
+          ar: h,
+          isk: rad.iskTotalt,
+          depa: rad.depaTotalt,
+          iskMedAvdrag: rad.iskMedAvdrag,
+          depaMedAvdrag: rad.depaMedAvdrag,
+        };
+      }),
     };
   });
-  return { andelIsk, andelDepa, begransad, scenarier };
-}
-
-// Indata: { startbelopp, manadssparande, iskSkattesats, kontoranta, avgift,
-// statensAndelAvForlust, aktieandelIsk, medFribelopp, fonder,
-// iskSkattKvartal, avgiftManadsvis }. The last two pick the exact ways.
-// aktieandelIsk is the ISK's equity share in the same-risk comparison.
-export function berakna(p, indata) {
-  const lika = p.aktieandelSammaPengar.varde;
-  const risk = aktieandelSammaRisk(indata.aktieandelIsk, indata.statensAndelAvForlust);
-  return {
-    sammaPengar: jamforelse(p, indata, lika, lika, false),
-    sammaRisk: jamforelse(p, indata, indata.aktieandelIsk, risk.andel, risk.begransad),
-  };
 }
 
 // An amount at the end of year `ar` in today's money, deflated by the
@@ -181,22 +171,24 @@ export function dagensPengar(p, belopp, ar) {
   return belopp / Math.pow(1 + p.inflation.varde, ar);
 }
 
-// The user's own run: one return path, one horizon and an equity share for
-// each portfolio. `egen` is { forstaAret, ovrigaAr, antalAr, andelIsk,
-// andelDepa }. Returns a row for year 0 (the start amount, before any return
-// or tax) and then simulera's rows, with each total also in today's money.
-export function egenBerakning(p, indata, egen) {
-  const scenario = { namn: "Egen", forstaAret: egen.forstaAret, ovrigaAr: egen.ovrigaAr };
+// The year-by-year comparison with the user's own yearly return. Returns a
+// row for year 0 (what is left if everything is sold today, before any
+// return) and then simulera's rows, with each total also in today's money.
+export function arForAr(p, indata, avkastning, antalAr) {
+  const skattStart = skattVidStart(p, indata, 1);
+  const idag = indata.startbelopp - skattStart;
   const start = {
     ar: 0,
     insatt: indata.startbelopp,
     iskSkatt: 0,
-    iskTotalt: indata.startbelopp,
+    iskTotalt: idag,
     fondskatt: 0,
-    skattForsaljning: 0,
-    depaTotalt: indata.startbelopp,
+    skattForsaljning: skattStart,
+    depaTotalt: idag,
+    iskMedAvdrag: skattStart < 0,
+    depaMedAvdrag: skattStart < 0,
   };
-  const rader = simulera(p, indata, scenario, egen.antalAr, egen.andelIsk, egen.andelDepa);
+  const rader = simulera(p, indata, { forstaAret: avkastning, ovrigaAr: avkastning }, antalAr);
   return [start, ...rader].map((rad) => ({
     ...rad,
     iskIDagensPengar: dagensPengar(p, rad.iskTotalt, rad.ar),

@@ -11,7 +11,7 @@ export const parametrar = {
   iskSkattesats: {
     // The tax itself, not the government bond rate it is derived from
     // (DECISIONS.md 44). Changes every year; the page lets the user type
-    // another.
+    // another. Taken on the value at 1 January (DECISIONS.md 47).
     varde: 0.01164,
     enhet: "av kapitalunderlaget per år",
     beskrivning: "ISK-skatten: schablonräntan (statslåneräntan plus 1 procentenhet, lägst 1,25 %) gånger 30 %",
@@ -49,18 +49,39 @@ export const parametrar = {
     beskrivning: "Schablonintäkt på fondandelar på depån. Med 30 % skatt blir det 0,12 % av värdet vid årets början",
     kalla: "Skatteverket, schablonintäkt på fondandelar",
   },
-  statensAndelAvForlust: {
+  andelAvForlustTillbaka: {
     // The simulator models the whole depå, so a loss on it has no gains in
-    // the depå to be set off against. 21 % is then what everyone gets: 70 %
-    // of the loss is deductible, at 30 %. 30 % needs gains elsewhere.
+    // the depå to be set off against. 70 % of the loss is then deductible as
+    // a deficit in capital income, which gives a tax reduction of 30 % up to
+    // 100 000 kr of deficit and 21 % above: 21 % or 14.7 % of the loss.
+    // 30 % needs gains elsewhere, 0 % is for someone without tax to reduce.
+    // `villkor` is the footnote under the tables (DECISIONS.md 47).
     varde: 0.21,
     alternativ: [
-      { varde: 0.21, text: "21 % – förlusten dras av mot andra kapitalinkomster eller ger skattereduktion" },
-      { varde: 0.30, text: "30 % – du har andra vinster på marknadsnoterade aktier och fonder att kvitta mot" },
+      {
+        varde: 0.30,
+        text: "30 % – du har vinster på aktier eller fonder att kvitta mot",
+        villkor: "Räknat med att du får tillbaka 30 % av förlusten. Det kräver att du samma år har lika stora vinster på marknadsnoterade aktier eller fonder att kvitta förlusten mot.",
+      },
+      {
+        varde: 0.21,
+        text: "21 % – avdrag mot skatten på lön eller pension, så länge underskottet är under 100 000 kr",
+        villkor: "Räknat med att du får tillbaka 21 % av förlusten. 70 % av förlusten är avdragsgill och ger 30 % skattereduktion. Det kräver att du betalar tillräckligt med skatt på lön eller pension, och att ditt underskott av kapital, räntor på bolån inräknade, är högst 100 000 kr samma år. En större förlust kan du ofta dela upp över ett årsskifte.",
+      },
+      {
+        varde: 0.147,
+        text: "14,7 % – underskottet är redan över 100 000 kr, till exempel med ett stort bolån",
+        villkor: "Räknat med att du får tillbaka 14,7 % av förlusten. Det gäller när ditt underskott av kapital redan är över 100 000 kr samma år, till exempel på grund av räntor på ett stort bolån. 70 % av förlusten är avdragsgill, och över den gränsen ger underskottet 21 % skattereduktion i stället för 30 %. Det kräver också att du betalar tillräckligt med skatt på lön eller pension.",
+      },
+      {
+        varde: 0,
+        text: "0 % – du betalar ingen skatt att dra av mot",
+        villkor: null,
+      },
     ],
     enhet: "andel av förlusten",
     beskrivning: "Så stor del av en förlust på depån som du får tillbaka i lägre skatt när du säljer",
-    kalla: "Skatteverket, förlust vid försäljning av marknadsnoterade aktier och fonder: full kvittning mot vinster på sådana, annars är 70 % avdragsgill",
+    kalla: "Skatteverket, förlust vid försäljning av marknadsnoterade aktier och fonder: full kvittning mot vinster på sådana, annars är 70 % avdragsgill. Skattereduktion för underskott av kapital: 30 % upp till 100 000 kr, 21 % därutöver",
   },
   kontoranta: {
     varde: 0.02,
@@ -70,38 +91,32 @@ export const parametrar = {
   },
 
   fondavgift: {
-    // Taken from the equities on both accounts, on the value at 1 January or
-    // (exact option) every month. The page lets
-    // the user type another.
+    // Taken from the equities on the value at 1 January. The page starts
+    // both funds at this fee and lets the user type a different one for each,
+    // for example an old, dearer fund on the depå.
     varde: 0.001,
     enhet: "per år",
-    beskrivning: "Fondens totala årliga avgift, dras från aktierna på både ISK och depå",
+    beskrivning: "Fondens totala årliga avgift, dras från aktierna. Fonden på ISK och fonden på depån kan ha olika avgift",
     kalla: "Antagande (Småspararguiden): i nivå med en billig global indexfond",
   },
 
   // --- The comparison --------------------------------------------------------
-  aktieandelSammaPengar: {
+  aktieandel: {
     varde: 1.0,
     enhet: "andel",
-    beskrivning: "Aktieandel på både ISK och depå i jämförelsen samma pengar",
+    beskrivning: "Aktieandel på både ISK och depå när sidan öppnas. Resten står på sparkonto",
     kalla: "Antagande (Småspararguiden): så sparar de flesta av våra läsare",
-  },
-  aktieandelIskSammaRisk: {
-    // Below 100 % so the depå can take more equities without borrowing.
-    varde: 0.7,
-    enhet: "andel",
-    beskrivning: "Aktieandel på ISK i jämförelsen samma risk. Resten står på sparkonto. Depån får så mycket mer aktier att risken blir lika stor",
-    kalla: "Exempel (Småspararguiden), ingen rekommendation",
   },
   scenarier: {
     // forstaAret is the return in year 1, ovrigaAr the return every year
-    // after. Returns are nominal and before the fund's fee (fondavgift).
+    // after. Returns are nominal and before the fund's fee (fondavgift). The
+    // crash is the one in the articles: 30 % down, and the money is needed.
     varde: [
       { namn: "Normalläge", forstaAret: 0.08, ovrigaAr: 0.08 },
       { namn: "Goda tider", forstaAret: 0.12, ovrigaAr: 0.12 },
       { namn: "Halvdåligt", forstaAret: 0.05, ovrigaAr: 0.05 },
       { namn: "Nominellt noll", forstaAret: 0, ovrigaAr: 0 },
-      { namn: "Krasch år 1", forstaAret: -0.5, ovrigaAr: 0.08 },
+      { namn: "Krasch år 1", forstaAret: -0.3, ovrigaAr: 0.08 },
     ],
     enhet: "avkastning per år",
     beskrivning: "Avkastning på aktierna, nominellt och före fondens avgift. Normalläget är 6 % real avkastning och 2 % inflation",

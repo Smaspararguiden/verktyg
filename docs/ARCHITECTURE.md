@@ -123,27 +123,31 @@ och inte ligger i pluginen (DECISIONS.md 39). Samma uppdelning som ITP-snurran:
 `parametrar.js`, `berakning.js`, `visning.js`, `delat.js`, `stil.css`,
 `index.html` och `typsnitt/`.
 
-`berakning.js` exporterar `berakna(parametrar, indata)`, där indata är
-`{ startbelopp, manadssparande, iskSkattesats, kontoranta, avgift,
-statensAndelAvForlust, aktieandelIsk, medFribelopp, fonder, iskSkattKvartal,
-avgiftManadsvis }`. ISK-skatten {a}r en parameter i procent av kapitalunderlaget
-(DECISIONS.md 44). Den returnerar
-två jämförelser, `sammaPengar` och `sammaRisk`, var och en med aktieandelarna
-och för varje scenario raderna år för år och värdena vid varje tidshorisont.
-`simulera()` räknar ett scenario månad för månad: aktierna på ISK eller depå,
-resten på sparkonto, och skatterna i slutet av varje år. Varje års rad har
-också depåns värde om den säljs då.
+Indata till `berakning.js` är `{ startbelopp, omkostnad, manadssparande,
+iskSkattesats, kontoranta, avgiftIsk, avgiftDepa, andelAvForlustTillbaka,
+andelIsk, andelDepa, medFribelopp, fonder }`. ISK-skatten är en parameter i
+procent av kapitalunderlaget (DECISIONS.md 44). `omkostnad` är vad pengarna på
+depån köptes för. Är den lägre än startbeloppet finns en vinst som ISK-
+alternativet betalar skatt på innan pengarna sätts in (DECISIONS.md 47).
 
-`egenBerakning(parametrar, indata, egen)` räknar ett eget fall, där `egen` är
-`{ forstaAret, ovrigaAr, antalAr, andelIsk, andelDepa }`. Den ger samma rader
-som `simulera()` och lägger till ISK:s och depåns värde i dagens penningvärde
-(`dagensPengar()`, med inflationen i parameterfilen).
+`simulera(parametrar, indata, scenario, antalAr)` räknar en avkastning månad
+för månad: aktierna på ISK eller depå, resten på sparkonto, och avgifter och
+skatter i slutet av varje år, på värdet 1 januari. Varje års rad har också
+depåns värde om den säljs då, och markeringar för belopp som räknar med att en
+del av en förlust kommer tillbaka (`iskMedAvdrag`, `depaMedAvdrag`).
 
-`visning.js` ritar formuläret med startvärden från parameterfilen, en tabell år
-för år för det egna fallet (avkastning, tidshorisont och aktieandel för varje
-portfölj väljs i formuläret), två tabeller
-(scenarier mot tidshorisonter), en tabell år för år för valt scenario och
-"Så har vi räknat" från parameterfilen. Inget skickas från sidan.
+`berakna(parametrar, indata)` kör varje scenario i parameterfilen och ger
+värdena vid varje tidshorisont. `arForAr(parametrar, indata, avkastning,
+antalAr)` ger jämförelsen år för år med användarens egen avkastning: en rad
+för år 0 (det som blir kvar om allt säljs i dag) och sedan `simulera()`s rader,
+med ISK:s och depåns värde också i dagens penningvärde (`dagensPengar()`, med
+inflationen i parameterfilen).
+
+`visning.js` ritar formuläret med startvärden från parameterfilen, tabellen
+"Jämförelse, år för år", tabellen "Jämförelse i olika scenarier" (scenarier
+mot tidshorisonter) och "Så har vi räknat" från parameterfilen. Belopp som
+räknar med förlustavdrag får en stjärna, och under tabellen står villkoren för
+det valda avdraget, från parameterfilen. Inget skickas från sidan.
 
 Tester: `isk-depa/berakning.test.js`. Där finns också två fall från Rika
 tillsammans kalkylator (rikatillsammans.se/verktyg/isk-kf-af-jamfor/), lästa
@@ -158,10 +162,9 @@ kronan. Tre skillnader i hur saker tolkas:
    kvar på depån. Depån blir därför något högre hos oss, under 1 % efter 30 år.
    Rika använder inte schablonmetoden vid försäljningen, så testet räknar
    utan den (DECISIONS.md 45).
-3. Rika räknar ISK-skatten på Skatteverkets snitt av kvartalsvärden. Med
-   valet exakt ISK-skatt blir ISK lika på kronan. Med det enkla sättet, på
-   värdet 1 januari (DECISIONS.md 42), blir ISK något högre hos oss, under
-   1 % efter 30 år.
+3. Rika räknar ISK-skatten på Skatteverkets snitt av kvartalsvärden. Vi
+   räknar på värdet 1 januari (DECISIONS.md 47), så ISK blir något högre hos
+   oss, under 1 % efter 30 år.
 
 ## Fond eller ETF (`fond-etf/`)
 
