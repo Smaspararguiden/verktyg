@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Småspararguidens verktyg
- * Description: Räknesnurror från Småspararguiden. ITP1-räknesnurran visas med kortkoden [itp_raknesnurra].
+ * Description: Räknesnurror från Småspararguiden, med kortkoderna [itp_raknesnurra] (ITP1), [fond_etf_raknesnurra] (fond eller ETF) och [isk_depa_raknesnurra] (ISK eller depå).
  * Version: 0.1.16
  * Author: Småspararguiden
  * Requires PHP: 7.4
@@ -111,6 +111,35 @@ function sgv_itp_text($atts = [], ?string $content = null): string
         . $content . '</template>';
 }
 add_shortcode('itp_text', 'sgv_itp_text');
+
+/**
+ * An empty element with the class `$klass` that the tool's visning.js, in the
+ * folder `$mapp`, fills with the form, the result and "Så har vi räknat". For
+ * the tools that send nothing anywhere: everything stays in the browser.
+ */
+function sgv_raknesnurra(string $mapp, string $klass): string
+{
+    $ver = sgv_version($mapp);
+    $bas = plugins_url("$mapp/", __FILE__);
+    wp_enqueue_style("sgv-$mapp", $bas . 'stil.css', [], $ver);
+    return '<div class="' . esc_attr($klass) . '">'
+        . '<noscript>Räknesnurran behöver JavaScript.</noscript></div>'
+        . '<script type="module" src="' . esc_url($bas . 'visning.js?ver=' . $ver) . '"></script>';
+}
+
+/** [fond_etf_raknesnurra]: what a fund and an ETF cost over the years. */
+function sgv_fond_etf_raknesnurra(): string
+{
+    return sgv_raknesnurra('fond-etf', 'sg-fondetf');
+}
+add_shortcode('fond_etf_raknesnurra', 'sgv_fond_etf_raknesnurra');
+
+/** [isk_depa_raknesnurra]: what is left after tax on an ISK and a depå. */
+function sgv_isk_depa_raknesnurra(): string
+{
+    return sgv_raknesnurra('isk-depa', 'sg-iskdepa');
+}
+add_shortcode('isk_depa_raknesnurra', 'sgv_isk_depa_raknesnurra');
 
 // The Apps Script that keeps the calculator's statistics in a Google sheet, see
 // apps-script/itp-resultat.gs. Not a secret.
