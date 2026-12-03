@@ -133,6 +133,9 @@ Stilarna i `stil.css` gäller bara inuti `.sg-itp`. Rubriker, text och tabeller
 lämnas åt WordPress-temat. Fält och knappar ärver sidans typsnitt och storlek
 och får lite luft av oss, eftersom temat inte stylar dem. `index.html` är en
 förhandsvisning med samma element och några regler som står i för temat.
+Fond eller ETF och ISK eller depå lämnar inte tabellerna åt temat: deras
+`stil.css` ger tabellerna luft, linjer och en egen textstorlek, eftersom temat
+inte gör det (DECISIONS.md 54). Reglerna är desamma i båda.
 
 I "Så har vi räknat" ligger varje källa på en egen rad som öppnas med en knapp.
 

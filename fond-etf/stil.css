@@ -2,7 +2,7 @@
    .sg-fondetf element, so nothing here reaches the rest of the page. Headings
    and text are left to the page, and the colours are taken from
    smaspararguiden.se. Tables are styled here, since the site's theme gives
-   them no padding or lines and the tables are wide. The two series colours passed
+   them no padding or lines and the tables are wide (DECISIONS.md 54). The two series colours passed
    the dataviz palette check (contrast, colour-blind separation) on white. */
 
 .sg-fondetf {
@@ -127,7 +127,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Wide tables scroll inside their box instead of widening the page. */
+/* Tables get their own look, whatever the theme does to tables. Cells take
+   the table's font and size, so a theme's larger header cells do not win. */
 .sg-fondetf table { width: 100%; border-collapse: collapse; border: none; font-size: 0.9em; margin: 0; }
 .sg-fondetf th, .sg-fondetf td {
   text-align: left;
@@ -136,8 +137,15 @@
   border-bottom: 1px solid var(--kant);
   vertical-align: top;
   background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+  color: inherit;
+  text-transform: none;
+  letter-spacing: normal;
 }
 .sg-fondetf th { font-weight: 700; }
+/* Wide tables scroll inside their box instead of widening the page. */
 .sg-fondetf .tabell { overflow-x: auto; margin-bottom: 16px; }
 .sg-fondetf .tabell td, .sg-fondetf .tabell th { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sg-fondetf .vinner { font-weight: 700; color: var(--mork); }

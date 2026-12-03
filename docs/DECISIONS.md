@@ -764,3 +764,21 @@ säljer. För Avanza Global mot Lysas ETF med Avanza Medium och 100 000 kr korsa
 linjerna vid 6,3 år, så texten säger 6 år. Säljer man då är ETF:en värd 13 kr
 mindre än fonden, och först år 7 är den värd mer. Tabellen år för år markerar
 fortfarande det första hela året då ETF:en är värd mer.
+
+## 54. Fond eller ETF och ISK eller depå stylar sina egna tabeller (2026-12-03)
+
+Ersätter för de två verktygen regeln från ITP-snurran att tabeller lämnas åt
+WordPress-temat. På testmiljön gav temat tabellerna ingen luft i cellerna,
+inga linjer mellan raderna och större text, också i rubrikraden. På GitHub
+Pages syntes inget av det, eftersom förhandsvisningen har egna regler som står
+i för temat.
+
+Nu har båda verktygens `stil.css` regler för tabellerna, bara inuti
+verktyget: luft, en tunn linje under varje rad och 90 % av sidans textstorlek.
+Cellerna tar tabellens typsnitt och storlek, så att ett tema med större
+rubrikceller inte tar över. Baksidan är att tabellerna inte följer med om
+sajten byter utseende, och att de kan se lite annorlunda ut än tabeller i
+artikeltexten. Det är samma avvägning som för färgerna, som också är tagna
+från sajten och skrivna in i verktyget.
+
+ITP-snurran ser rätt ut på testmiljön och lämnas som den är.
