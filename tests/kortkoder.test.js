@@ -30,3 +30,33 @@ for (const { mapp, klass } of anrop) {
     assert.ok(visning.includes(`document.querySelector(".${klass}")`), `${mapp}/visning.js letar inte efter .${klass}`);
   });
 }
+
+// The "Börja här" pages (DECISIONS.md 55): the shortcode, the files it serves
+// and the classes that tie the PHP, the script and the stylesheet together.
+test("kortkoderna: borja_har_flikar har filerna och klasserna", () => {
+  assert.match(php, /add_shortcode\('borja_har_flikar', 'sgv_borja_har_flikar'\)/);
+  for (const fil of ["visning.js", "flikar.js", "stil.css"]) {
+    assert.ok(existsSync(join(rot, "borja-har", fil)), `borja-har/${fil} saknas`);
+    assert.ok(php.includes(`borja-har/`) && (fil === "flikar.js" || php.includes(fil)), `pluginen laddar inte ${fil}`);
+  }
+  const visning = readFileSync(join(rot, "borja-har", "visning.js"), "utf8");
+  assert.match(php, /<nav class="sg-borjahar"/);
+  assert.ok(visning.includes(`document.querySelector(".sg-borjahar")`));
+  // The classes the patterns put on the blocks must be the ones styled.
+  const stil = readFileSync(join(rot, "borja-har", "stil.css"), "utf8");
+  for (const klass of ["sg-kort", "sg-kortrad"]) {
+    assert.ok(php.includes(`"className":"${klass}"`), `inget mönster har klassen ${klass}`);
+    assert.match(stil, new RegExp(`\\.${klass}[ ,>{]`), `stil.css stylar inte .${klass}`);
+  }
+});
+
+// A block the editor cannot match against its own markup shows as broken, so
+// every opened block in the patterns must be closed, in order.
+test("kortkoderna: mönstrens block öppnas och stängs i ordning", () => {
+  const oppna = [];
+  for (const [, slut, namn] of php.matchAll(/<!-- (\/?)wp:([a-z-]+)[^>]*-->/g)) {
+    if (slut) assert.equal(oppna.pop(), namn, `wp:${namn} stängs utan att vara öppnat sist`);
+    else oppna.push(namn);
+  }
+  assert.deepEqual(oppna, []);
+});

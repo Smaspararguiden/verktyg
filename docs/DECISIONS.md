@@ -782,3 +782,28 @@ artikeltexten. Det är samma avvägning som för färgerna, som också är tagna
 från sajten och skrivna in i verktyget.
 
 ITP-snurran ser rätt ut på testmiljön och lämnas som den är.
+
+## 55. Börja här-sidorna: innehållet i WordPress, flikrad och kort från pluginen (2026-12-17)
+
+Börja här-sidorna (Pension, Sparande, Bostäder och lån) hade byggts om flera
+gånger och såg olika ut. Kravspecen från mars 2026 vill ha en sida per ämne,
+med flikar som följer med när man rullar och kort med samma utseende.
+
+Text och bilder ligger kvar i WordPress, som vanliga block. Andreas ska kunna
+ändra en text utan PR, merge och uppladdning, och innehållet ska överleva
+deployer, serverflytt och temabyten. Därför ligger inget innehåll i repot, och
+därför är ett kort en vanlig grupp med en klass och inget eget block: utan
+pluginen finns rubriker, bilder och texter kvar på sidan, bara utan flikrad
+och kortutseende. Av samma skäl byggs det inte i temat, där det hade legat
+hos sajtens webbansvarig utan tester och historik.
+
+Pluginen står för det som inte går att göra i redigeraren: flikraden, som
+kortkoden `[borja_har_flikar]` bygger av sidans rubriker på nivå 2, kortens
+utseende och mönster att bygga sidan av. Flikarna läses från rubrikerna i
+stället för att skrivas en gång till, så att de inte kan komma i otakt med
+sidan.
+
+Det ligger i samma plugin som räknesnurrorna, i en egen mapp, av samma skäl
+som i 49: en plugin är en uppladdning och en sak att hålla reda på. Mappen
+har ingen beräkning och är inget verktyg i den mening som 40 avser, men
+laddar liksom verktygen inget från en annan mapp.

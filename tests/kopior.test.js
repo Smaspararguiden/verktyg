@@ -14,8 +14,13 @@ const rot = fileURLToPath(new URL("..", import.meta.url));
 const verktyg = readdirSync(rot).filter((namn) =>
   statSync(join(rot, namn)).isDirectory() && existsSync(join(rot, namn, "berakning.js")));
 
+// Everything the plugin serves: the tools, and folders such as borja-har that
+// have a display but calculate nothing. None of them may reach into another.
+const mappar = readdirSync(rot).filter((namn) =>
+  statSync(join(rot, namn)).isDirectory() && existsSync(join(rot, namn, "visning.js")));
+
 // Files every tool has its own copy of, and folders whose files must be
-// identical wherever a tool has them.
+// identical wherever a folder has them.
 const KRAVS_I_ALLA = ["delat.js"];
 const DELADE_MAPPAR = ["typsnitt"];
 
@@ -45,9 +50,9 @@ for (const fil of KRAVS_I_ALLA) {
 }
 
 for (const mapp of DELADE_MAPPAR) {
-  test(`filerna i ${mapp}/ är identiska i alla verktyg som har dem`, () => {
+  test(`filerna i ${mapp}/ är identiska i alla mappar som har dem`, () => {
     const facit = new Map();
-    for (const v of verktyg) {
+    for (const v of mappar) {
       for (const fil of filerI(join(rot, v, mapp))) {
         const data = innehall(join(rot, v, mapp, fil));
         if (!facit.has(fil)) facit.set(fil, { v, data });
@@ -58,10 +63,10 @@ for (const mapp of DELADE_MAPPAR) {
 }
 
 test("inget verktyg laddar filer från ett annat verktygs mapp", () => {
-  for (const v of verktyg) {
+  for (const v of mappar) {
     for (const fil of filerI(join(rot, v)).filter((f) => /\.(js|html|css)$/.test(f))) {
       const text = innehall(join(rot, v, fil));
-      for (const annat of verktyg.filter((a) => a !== v)) {
+      for (const annat of mappar.filter((a) => a !== v)) {
         assert.ok(!text.includes(`../${annat}/`), `${v}/${fil} pekar in i ${annat}/`);
       }
     }

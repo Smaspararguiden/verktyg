@@ -21,12 +21,12 @@ const HUVUDFIL = "smaspararguiden-verktyg.php";
 const PHP_FILER = [HUVUDFIL, "pluginkod.php"];
 
 // The files the plugin needs, as paths relative to the repo root: the PHP
-// files, and from every tool (a top-level folder with a calculation module)
-// the scripts and stylesheets it loads. Tests, previews and fonts stay out;
-// on the site the theme sets the font.
+// files, and from every folder the plugin serves (a top-level folder with a
+// visning.js: the tools, and borja-har) the scripts and stylesheets it loads.
+// Tests, previews and fonts stay out; on the site the theme sets the font.
 export function filerIPluginen(rot) {
   const verktyg = readdirSync(rot)
-    .filter((namn) => statSync(join(rot, namn)).isDirectory() && existsSync(join(rot, namn, "berakning.js")))
+    .filter((namn) => statSync(join(rot, namn)).isDirectory() && existsSync(join(rot, namn, "visning.js")))
     .sort();
   const filer = [...PHP_FILER];
   for (const v of verktyg) {

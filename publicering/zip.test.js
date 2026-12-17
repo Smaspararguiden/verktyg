@@ -42,7 +42,8 @@ test("zip: det som packas går att packa upp likadant", () => {
 test("zip: pluginens filer, utan tester, förhandsvisningar och typsnitt", () => {
   const filer = filerIPluginen(rot);
   for (const f of ["smaspararguiden-verktyg.php", "pluginkod.php", "itp/visning.js", "itp/matning.js",
-    "itp/facket.js", "itp/stil.css", "fond-etf/visning.js", "fond-etf/parametrar.js", "isk-depa/delat.js"]) {
+    "itp/facket.js", "itp/stil.css", "fond-etf/visning.js", "fond-etf/parametrar.js", "isk-depa/delat.js",
+    "borja-har/visning.js", "borja-har/flikar.js", "borja-har/stil.css"]) {
     assert.ok(filer.includes(f), `${f} saknas`);
   }
   assert.ok(!filer.some((f) => /\.test\.js$|index\.html$|typsnitt|apps-script|docs\/|tests\/|publicering\//.test(f)),

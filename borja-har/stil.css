@@ -1,0 +1,88 @@
+/* Styles for the "Börja här" pages (DECISIONS.md 55): the tab row that the
+   shortcode adds, and the cards that the site builds from ordinary WordPress
+   blocks with the classes sg-kortrad and sg-kort. Every rule is scoped to one
+   of the three classes, so nothing here reaches the rest of the page.
+   Headings and text are left to the theme, and the colours are taken from
+   smaspararguiden.se. */
+
+.sg-borjahar, .sg-kort {
+  --yta: #eef4f7;
+  --kant: #dde8ee;
+  --accent: #325567;
+  --mork: #0b2e5b;
+}
+
+/* The tab row. Sticky from where it stands: it scrolls with the page until it
+   reaches the top of the window and then stays there. For someone logged in,
+   WordPress's admin bar is above it. */
+.sg-borjahar {
+  position: sticky;
+  top: var(--wp-admin--admin-bar--height, 0px);
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 0;
+  /* Opaque, so the page does not show through the row once it sticks. */
+  background: var(--wp--preset--color--base, #fff);
+}
+.sg-borjahar:empty, .sg-borjahar[hidden] { display: none; }
+.sg-borjahar.fast { box-shadow: 0 8px 8px -8px rgba(11, 46, 91, 0.35); }
+
+.sg-borjahar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--yta);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.95em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.sg-borjahar a:hover, .sg-borjahar a:focus-visible { border-color: var(--accent); }
+.sg-borjahar a[aria-current] { background: var(--mork); border-color: var(--mork); color: #fff; }
+
+/* Wide windows: all tabs in one row. */
+@media (min-width: 600px) {
+  .sg-borjahar { grid-template-columns: repeat(var(--antal, 4), minmax(0, 1fr)); }
+}
+
+/* A row of cards: two beside each other where there is room, otherwise one
+   under the other. */
+.sg-kortrad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+.sg-kortrad > .sg-kort { margin-block: 0; }
+
+/* A card: picture across the top, then heading and text. */
+.sg-kort {
+  box-sizing: border-box;
+  padding: 0 16px 16px;
+  border: 1px solid var(--kant);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(11, 46, 91, 0.08);
+  overflow: hidden;
+}
+.sg-kort > :first-child { margin-top: 16px; }
+.sg-kort > .wp-block-image:first-child { margin: 0 -16px 12px; }
+.sg-kort > .wp-block-image:first-child img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The site's pictures are 1200 x 630; one that is not is cropped to it. */
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border-radius: 0;
+}
+.sg-kort > h3 { margin-block: 12px 8px; }
+.sg-kort > p, .sg-kort > ul, .sg-kort > ol { margin-block: 8px 0; }
