@@ -12,6 +12,7 @@ visar en förhandsvisning.
 | `itp/` | Räknesnurra för ITP1: vad man vinner på att flytta till fondförsäkring och vad regeln om obligatorisk traditionell försäkring kostar | Under utveckling |
 | `isk-depa/` | Simulator: ISK eller depå, år för år och i olika scenarier, också för en gammal fond på depån | Kortkod `[isk_depa_raknesnurra]` |
 | `fond-etf/` | Fond eller ETF: genomsnittlig årlig kostnad beroende på innehavstid | Kortkod `[fond_etf_raknesnurra]` |
+| `borja-har/` | Inget verktyg: flikrad och kort för Börja här-sidorna, vars text och bilder skrivs i WordPress | Kortkod `[borja_har_flikar]`, inte uppladdad än |
 
 ## Dokumentation
 

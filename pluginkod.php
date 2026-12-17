@@ -136,6 +136,93 @@ function sgv_isk_depa_raknesnurra(): string
 }
 add_shortcode('isk_depa_raknesnurra', 'sgv_isk_depa_raknesnurra');
 
+/**
+ * [borja_har_flikar]: the tab row on a "Börja här" page (DECISIONS.md 55). The
+ * page's text and pictures are ordinary WordPress content. visning.js fills
+ * the row with one tab per h2 after it, and the stylesheet also styles the
+ * cards, blocks with the classes sg-kortrad and sg-kort.
+ *
+ * [borja_har_flikar flikar="Bolån|Köpa bostad"] gives the tabs shorter texts
+ * than their headings, one per heading in order.
+ *
+ * The stylesheet is linked here and not enqueued: an enqueued one is printed
+ * in the footer, and the cards would be drawn without it first.
+ *
+ * @param array|string $atts Shortcode attributes; '' when there are none.
+ */
+function sgv_borja_har_flikar($atts = []): string
+{
+    $atts = shortcode_atts(['flikar' => ''], $atts, 'borja_har_flikar');
+    $ver = sgv_version('borja-har');
+    $bas = plugins_url('borja-har/', __FILE__);
+    return '<link rel="stylesheet" href="' . esc_url($bas . 'stil.css?ver=' . $ver) . '">'
+        . '<nav class="sg-borjahar" aria-label="Avsnitt på sidan" data-flikar="'
+        . esc_attr($atts['flikar']) . '"></nav>'
+        . '<script type="module" src="' . esc_url($bas . 'visning.js?ver=' . $ver) . '"></script>';
+}
+add_shortcode('borja_har_flikar', 'sgv_borja_har_flikar');
+
+/**
+ * A card for a "Börja här" page as block markup: a group with the class
+ * sg-kort holding a picture, a heading and a text. Ordinary blocks, so the
+ * content stays readable and editable without this plugin.
+ */
+function sgv_borja_har_kort(): string
+{
+    return '<!-- wp:group {"className":"sg-kort","layout":{"type":"default"}} -->' . "\n"
+        . '<div class="wp-block-group sg-kort"><!-- wp:image -->' . "\n"
+        . '<figure class="wp-block-image"><img alt=""/></figure>' . "\n"
+        . '<!-- /wp:image -->' . "\n\n"
+        . '<!-- wp:heading {"level":3} -->' . "\n"
+        . '<h3 class="wp-block-heading">Kortets rubrik</h3>' . "\n"
+        . '<!-- /wp:heading -->' . "\n\n"
+        . '<!-- wp:paragraph -->' . "\n"
+        . '<p>En kort text som räcker för den som inte läser vidare.</p>' . "\n"
+        . '<!-- /wp:paragraph --></div>' . "\n"
+        . '<!-- /wp:group -->';
+}
+
+// The patterns the site builds a "Börja här" page from, under Mönster ->
+// Småspararguiden in the editor: the tab row, a section with two cards and a
+// single card.
+add_action('init', function (): void {
+    if (!function_exists('register_block_pattern')) {
+        return;
+    }
+    register_block_pattern_category('smaspararguiden', ['label' => 'Småspararguiden']);
+    register_block_pattern('smaspararguiden/borja-har-flikar', [
+        'title' => 'Börja här: flikrad',
+        'description' => 'Flikar till sidans avsnitt. Läggs efter inledningen, före första avsnittet.',
+        'categories' => ['smaspararguiden'],
+        'content' => '<!-- wp:shortcode -->' . "\n" . '[borja_har_flikar]' . "\n" . '<!-- /wp:shortcode -->',
+    ]);
+    register_block_pattern('smaspararguiden/borja-har-avsnitt', [
+        'title' => 'Börja här: avsnitt med två kort',
+        'description' => 'En avsnittsrubrik, som blir en flik, och två kort under den.',
+        'categories' => ['smaspararguiden'],
+        'content' => '<!-- wp:heading -->' . "\n"
+            . '<h2 class="wp-block-heading">Avsnittets rubrik</h2>' . "\n"
+            . '<!-- /wp:heading -->' . "\n\n"
+            . '<!-- wp:group {"className":"sg-kortrad","layout":{"type":"default"}} -->' . "\n"
+            . '<div class="wp-block-group sg-kortrad">' . sgv_borja_har_kort() . "\n\n"
+            . sgv_borja_har_kort() . '</div>' . "\n"
+            . '<!-- /wp:group -->',
+    ]);
+    register_block_pattern('smaspararguiden/borja-har-kort', [
+        'title' => 'Börja här: kort',
+        'description' => 'Ett kort med bild, rubrik och text. Läggs i en rad med kort.',
+        'categories' => ['smaspararguiden'],
+        'content' => sgv_borja_har_kort(),
+    ]);
+});
+
+// The cards look the same in the editor as on the page.
+add_action('enqueue_block_assets', function (): void {
+    if (is_admin()) {
+        wp_enqueue_style('sgv-borja-har', plugins_url('borja-har/stil.css', __FILE__), [], sgv_version('borja-har'));
+    }
+});
+
 // The Apps Script that keeps the calculator's statistics in a Google sheet, see
 // apps-script/itp-resultat.gs. Not a secret.
 const SGV_ITP_INSAMLING = 'https://script.google.com/macros/s/AKfycbwTc68eThpPp1CJRe8imSGomzMnPSdIPq428ZxiTSBLidKz_il-deyUxKOVVKgTvbaz/exec';

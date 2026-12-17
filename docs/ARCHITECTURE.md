@@ -19,6 +19,7 @@ pluginkod.php                 pluginen: en kortkod per verktyg
   stil.css        stilar för verktygets egna komponenter
   index.html      förhandsvisning utanför WordPress
   typsnitt/       Lato för förhandsvisningen, identisk kopia i varje verktyg
+borja-har/        flikrad och kort för Börja här-sidorna, inget verktyg
 apps-script/      skript som tar emot resultat och sparar dem i ett Google-ark
 tests/            tester som gäller flera verktyg eller pluginen
 publicering/      bygger zip-filen till WordPress
@@ -38,14 +39,15 @@ Pluginen ligger i `wp-content/plugins/smaspararguiden-verktyg/` på sajten:
 `smaspararguiden-verktyg.php`, `pluginkod.php` och de filer som verktygen laddar, för ITP-snurran
 `parametrar.js`, `berakning.js`, `visning.js`, `matning.js`, `facket.js`, `delat.js` och `stil.css`, och för
 fond eller ETF och ISK eller depå `parametrar.js`, `berakning.js`, `visning.js`,
-`delat.js` och `stil.css` i `fond-etf/` och `isk-depa/`. Den
+`delat.js` och `stil.css` i `fond-etf/` och `isk-depa/`, och för Börja
+här-sidorna `visning.js`, `flikar.js` och `stil.css` i `borja-har/`. Den
 laddas upp som en zip-fil via Tillägg i WordPress, både första gången och vid
 varje uppdatering (DECISIONS.md 38). Zip-filen har filerna i en mapp som heter
 `smaspararguiden-verktyg`. Efter uppladdningen rensas sajtens cache i WordPress.
 
 Zip-filen byggs av `publicering/zip.js` (DECISIONS.md 51). Den tar med
-PHP-filerna och alla `.js`- och `.css`-filer i verktygens mappar utom
-testerna, och skriver versionen i pluginens huvud. När Andreas publicerar en
+PHP-filerna och alla `.js`- och `.css`-filer utom testerna i de mappar som
+har en `visning.js`, alltså verktygen och `borja-har/`, och skriver versionen i pluginens huvud. När Andreas publicerar en
 release på GitHub kör `.github/workflows/zip.yml` testerna, bygger zipen med
 releasens tagg som version och lägger den på releasen. Den senaste finns alltid
 på https://github.com/Smaspararguiden/verktyg/releases/latest/download/smaspararguiden-verktyg.zip.
@@ -235,6 +237,54 @@ behåller sin storlek på mobilen, och ritas om när bredden ändras. Inget skic
 från sidan.
 
 Tester: `fond-etf/berakning.test.js`.
+
+## Börja här-sidorna (`borja-har/`)
+
+En Börja här-sida, som Bostäder och lån, är en vanlig WordPress-sida. Text och
+bilder skrivs i redigeraren. Pluginen lägger till tre saker (DECISIONS.md 55):
+en flikrad, ett utseende för korten och mönster att bygga sidan av.
+
+Sidan byggs så här i redigeraren, med mönstren under Mönster →
+Småspararguiden:
+
+1. Inledningen, som vanliga stycken.
+2. "Börja här: flikrad". Det är kortkoden `[borja_har_flikar]`.
+3. Ett "Börja här: avsnitt med två kort" per avsnitt: en rubrik på nivå 2 och
+   under den en grupp med klassen `sg-kortrad`, som håller korten.
+4. Fler kort i ett avsnitt läggs till med "Börja här: kort", en grupp med
+   klassen `sg-kort` som håller en bild, en rubrik på nivå 3 och text.
+
+Flikraden får en flik per rubrik på nivå 2 som kommer efter den i sidans
+innehåll. Flikens text är rubrikens text. Kortare texter skrivs i kortkoden,
+en per rubrik i ordning och med streck emellan:
+`[borja_har_flikar flikar="Bolån|Köpa bostad"]`. En tom plats behåller
+rubrikens text. En rubrik med klassen `sg-ingen-flik` får ingen flik.
+
+`flikar.js` är logiken och vet inget om sidan: `flikarFran()` ger flikarnas
+text och id från rubrikerna, `ankare()` gör ett id av en text och
+`aktivFlik()` säger vilken flik som är aktiv vid en rullningsposition.
+`visning.js` bygger länkarna i kortkodens `<nav class="sg-borjahar">`, ger
+rubrikerna id, rullar till ett avsnitt vid klick och markerar fliken för det
+avsnitt vars rubrik senast passerade flikraden. Ovanför första avsnittet är
+ingen flik markerad. En rubrik som redan har ett id, ett HTML-ankare i
+redigeraren, behåller det.
+
+`stil.css` gör flikraden klistrad (`position: sticky`): den följer med sidan
+tills den når fönstrets överkant och stannar där. Det fungerar bara så länge
+flikraden ligger direkt i sidans innehåll, inte inuti en grupp eller kolumn,
+och inget element ovanför den har `overflow` satt. På mobil ligger flikarna
+två i bredd, från 600 pixlar på en rad. Korten ligger två i bredd där det
+finns plats, och kortets första bild beskärs till 1200 × 630.
+
+Kortkoden länkar stilmallen själv, i stället för att köa den som verktygen
+gör. En köad stilmall skrivs ut i sidfoten, och då ritas korten först utan
+den. Samma stilmall läses in i redigeraren, så korten ser likadana ut där.
+
+Förhandsvisningen, https://smaspararguiden.github.io/verktyg/borja-har/, har
+exempeltexter i samma element och klasser som mönstren ger.
+
+Tester: `borja-har/flikar.test.js`. `tests/kortkoder.test.js` kontrollerar att
+kortkoden, mönstrens klasser och stilmallen hör ihop.
 
 ## Texter från WordPress
 

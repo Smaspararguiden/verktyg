@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Småspararguidens verktyg
- * Description: Räknesnurror från Småspararguiden, med kortkoderna [itp_raknesnurra] (ITP1), [fond_etf_raknesnurra] (fond eller ETF) och [isk_depa_raknesnurra] (ISK eller depå).
+ * Description: Räknesnurror från Småspararguiden, med kortkoderna [itp_raknesnurra] (ITP1), [fond_etf_raknesnurra] (fond eller ETF) och [isk_depa_raknesnurra] (ISK eller depå), och flikraden på Börja här-sidorna, [borja_har_flikar].
  * Version: 0.1.16
  * Author: Småspararguiden
  * Requires PHP: 7.4
