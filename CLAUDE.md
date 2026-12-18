@@ -96,6 +96,12 @@ There is no staging site. To try the plugin in a real WordPress, run
 this computer, with the plugin from the repo and the site's theme, but
 without the site's content, cache and other plugins.
 
+The test site is saved between starts, one per folder it is started from
+(`docs/DECISIONS.md` 58). Andreas's is the one started from the main clone,
+and it holds pages he has built: never start it with `--borja-om` unless he
+asks. A session testing in its own worktree adds `--tom`, which saves nothing,
+and `--port=9401` if his may be running on 9400.
+
 ## Privacy
 
 Nothing a visitor types (salary, pension capital, age) may leave the browser

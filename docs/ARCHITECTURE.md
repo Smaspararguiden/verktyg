@@ -303,13 +303,32 @@ kortkoden, mönstrens klasser och stilmallen hör ihop.
 http://127.0.0.1:9400 med pluginen från repot (DECISIONS.md 57). Den är
 WordPress Playground, som körs i Node och varken behöver PHP eller en databas
 installerad. Första starten installerar Playground i `testmiljo/node_modules`.
-Den stängs med Ctrl+C, och då är sajten och allt som ändrats i den borta.
+Den stängs med Ctrl+C.
+
+Testsajten sparas mellan starterna (DECISIONS.md 58): sidor, bilder och
+inställningar ligger kvar. Tre lägen:
+
+| Kommando | Vad som startar |
+|---|---|
+| `node testmiljo/starta.js` | Den sparade testsajten |
+| `node testmiljo/starta.js --borja-om` | En ny testsajt; den sparade kastas |
+| `node testmiljo/starta.js --tom` | En testsajt som inte sparas och är borta när den stängs |
+
+`--port=9401` byter port, så att två testsajter kan köra samtidigt. Ett okänt
+argument stoppar starten.
+
+Den sparade sajten ligger utanför repot, i
+`~/.wordpress-playground/sites/`, en per mapp som skriptet startas från. Den
+följer alltså inte med till en annan dator eller en annan kopia av repot, och
+påverkas inte av git. Pluginens kod sparas inte där: den läses från repot vid
+varje sidladdning.
 
 Repots mapp monteras som `wp-content/plugins/smaspararguiden-verktyg`, så en
 ändrad fil syns vid nästa sidladdning. `blueprint.json` loggar in som admin,
 byter till Twenty Twenty-Five, som sajten har, aktiverar pluginen och kör
 `testsida.php`, som bygger sidan `/borja-har-test/` av pluginens egna mönster.
-PHP-varningar visas på sidan.
+Sidan skapas bara första gången på en sparad sajt, så den som har ändrat eller
+tagit bort den får inte en ny. PHP-varningar visas på sidan.
 
 Testmiljön har inte sajtens innehåll, temaanpassningar, Hummingbird eller
 andra tillägg. Den visar att pluginen laddar, att mönstren fungerar i

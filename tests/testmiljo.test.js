@@ -36,3 +36,42 @@ test("testmiljön: Playground och det beroende den saknar är låsta till en ver
     assert.match(paket.dependencies[namn], /^\d+\.\d+\.\d+$/, namn);
   }
 });
+
+// Which site a start opens (DECISIONS.md 58). A wrong argument must never
+// fall back to the saved site, or to throwing it away.
+const { tolkaArgument, playgroundArgument } = await import("../testmiljo/starta.js");
+
+test("testmiljön: utan argument startar den sparade sajten på port 9400", () => {
+  assert.deepEqual(tolkaArgument([]), { tom: false, borjaOm: false, port: "9400" });
+  const arg = playgroundArgument(tolkaArgument([]), "ROT", "HAR");
+  assert.equal(arg[0], "start");
+  assert.ok(!arg.includes("--reset"));
+  // The plugin is mounted from the folder Playground is run in, under the
+  // name WordPress knows it by, and Playground detects nothing by itself.
+  assert.ok(arg.includes("--no-auto-mount"));
+  assert.equal(arg[arg.indexOf("--mount") + 1], `.:/wordpress/wp-content/plugins/${MAPP}`);
+  assert.equal(arg[arg.indexOf("--path") + 1], "ROT");
+});
+
+test("testmiljön: --borja-om kastar den sparade sajten, --tom sparar ingen", () => {
+  const om = playgroundArgument(tolkaArgument(["--borja-om"]), "ROT", "HAR");
+  assert.equal(om[0], "start");
+  assert.ok(om.includes("--reset"));
+  const tom = playgroundArgument(tolkaArgument(["--tom", "--port=9401"]), "ROT", "HAR");
+  assert.equal(tom[0], "server");
+  assert.ok(!tom.includes("--reset"));
+  assert.equal(tom[tom.indexOf("--port") + 1], "9401");
+  assert.deepEqual(tom.slice(1, 4), ["--mount-dir", "ROT", `/wordpress/wp-content/plugins/${MAPP}`]);
+});
+
+test("testmiljön: ett okänt argument stoppar starten", () => {
+  for (const fel of ["--borja-om-igen", "--reset", "borja-om", "--port=abc", "--port"]) {
+    assert.throws(() => tolkaArgument([fel]), /Okänt argument/, fel);
+  }
+  assert.throws(() => tolkaArgument(["--tom", "--borja-om"]), /går inte ihop/);
+});
+
+test("testmiljön: testsidan skapas bara en gång på en sparad sajt", () => {
+  assert.match(testsida, /if \(get_option\('sgv_testsida_skapad'\)\) \{\s+return;/);
+  assert.ok(testsida.indexOf("update_option('sgv_testsida_skapad'") < testsida.indexOf("wp_insert_post("));
+});

@@ -1,11 +1,18 @@
 <?php
-// Run once by testmiljo/blueprint.json when the test site starts: creates a
+// Run by testmiljo/blueprint.json when the test site starts: creates a
 // "Börja här" page from the plugin's own patterns, so there is something to
 // look at and edit straight away. Never loaded by the plugin.
 
 if (!defined('ABSPATH')) {
     exit;
 }
+
+// The saved test site already has the page, perhaps edited or thrown away by
+// the one testing. It is only created on a site that has never had it.
+if (get_option('sgv_testsida_skapad')) {
+    return;
+}
+update_option('sgv_testsida_skapad', 1, false);
 
 $monster = WP_Block_Patterns_Registry::get_instance();
 $hamta = function (string $namn) use ($monster): string {
