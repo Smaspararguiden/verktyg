@@ -40,7 +40,9 @@ test("kortkoderna: borja_har_flikar har filerna och klasserna", () => {
     assert.ok(php.includes(`borja-har/`) && (fil === "flikar.js" || php.includes(fil)), `pluginen laddar inte ${fil}`);
   }
   const visning = readFileSync(join(rot, "borja-har", "visning.js"), "utf8");
-  assert.match(php, /<nav class="sg-borjahar"/);
+  // The row is a wide block unless the site asks for the text column.
+  assert.match(php, /'sg-borjahar' : 'sg-borjahar alignwide'/);
+  assert.match(php, /<nav class="' \. \$klass \. '"/);
   assert.ok(visning.includes(`document.querySelector(".sg-borjahar")`));
   // The classes the patterns put on the blocks must be the ones styled.
   const stil = readFileSync(join(rot, "borja-har", "stil.css"), "utf8");

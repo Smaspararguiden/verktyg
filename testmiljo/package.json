@@ -1,0 +1,10 @@
+{
+  "name": "verktyg-testmiljo",
+  "private": true,
+  "type": "module",
+  "description": "WordPress Playground for trying the plugin locally (docs/DECISIONS.md 57). Not part of the plugin.",
+  "dependencies": {
+    "@wp-playground/cli": "3.1.71",
+    "bottleneck": "2.19.5"
+  }
+}

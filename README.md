@@ -20,6 +20,15 @@ visar en förhandsvisning.
 - `docs/DECISIONS.md` – varför det fungerar så
 - `docs/PLAN_*.md` – pågående arbete
 
+## Testmiljö
+
+```bash
+node testmiljo/starta.js
+```
+
+startar en tillfällig WordPress med pluginen på http://127.0.0.1:9400.
+Se `docs/ARCHITECTURE.md`, avsnittet "Testmiljö på den egna datorn".
+
 ## Tester
 
 ```bash

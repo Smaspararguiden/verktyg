@@ -1,0 +1,18 @@
+{
+  "login": true,
+  "steps": [
+    {
+      "step": "installTheme",
+      "themeData": { "resource": "wordpress.org/themes", "slug": "twentytwentyfive" },
+      "options": { "activate": true }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "smaspararguiden-verktyg/smaspararguiden-verktyg.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; require WP_PLUGIN_DIR . '/smaspararguiden-verktyg/testmiljo/testsida.php';"
+    }
+  ]
+}
