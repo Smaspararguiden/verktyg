@@ -28,8 +28,11 @@
     }
     .sidhuvud { background: #5b93b3; color: #fff; padding: 14px 16px; font-weight: 700; }
     .titel { background: #dde8ee; padding: 32px 16px; }
-    .titel h1, .sidhuvud span, .wp-block-post-content { max-width: 645px; margin: 0 auto; display: block; }
+    .titel h1, .sidhuvud span { max-width: 645px; margin: 0 auto; display: block; }
     .wp-block-post-content { padding: 24px 16px 48px; }
+    /* The theme's two widths: the text column, and wide blocks. */
+    .wp-block-post-content > * { max-width: 645px; margin-left: auto; margin-right: auto; }
+    .wp-block-post-content > .alignwide { max-width: 1340px; }
     h1, h2, h3 { color: #325567; line-height: 1.25; font-weight: 400; }
     h1 { font-size: 2rem; }
     h2 { font-size: 1.5rem; margin: 40px 0 16px; }
@@ -50,10 +53,10 @@
 
       <!-- What [borja_har_flikar flikar="|Köpa bostad"] gives on the site. The
            second tab has a shorter text than its heading. -->
-      <nav class="sg-borjahar" aria-label="Avsnitt på sidan" data-flikar="|Köpa bostad"></nav>
+      <nav class="sg-borjahar alignwide" aria-label="Avsnitt på sidan" data-flikar="|Köpa bostad"></nav>
 
-      <h2 class="wp-block-heading">Bolån</h2>
-      <div class="wp-block-group sg-kortrad">
+      <h2 class="wp-block-heading alignwide">Bolån</h2>
+      <div class="wp-block-group alignwide sg-kortrad">
         <div class="wp-block-group sg-kort">
           <figure class="wp-block-image"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%2342728a'/%3E%3Ctext x='600' y='335' font-family='sans-serif' font-size='56' fill='white' text-anchor='middle'%3EBild 1200 x 630%3C/text%3E%3C/svg%3E"></figure>
           <h3 class="wp-block-heading">Hur göra: Förhandla din ränta</h3>
@@ -68,8 +71,8 @@
         </div>
       </div>
 
-      <h2 class="wp-block-heading">Köpa och äga bostad</h2>
-      <div class="wp-block-group sg-kortrad">
+      <h2 class="wp-block-heading alignwide">Köpa och äga bostad</h2>
+      <div class="wp-block-group alignwide sg-kortrad">
         <div class="wp-block-group sg-kort">
           <figure class="wp-block-image"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%230b2e5b'/%3E%3Ctext x='600' y='335' font-family='sans-serif' font-size='56' fill='white' text-anchor='middle'%3EBild 1200 x 630%3C/text%3E%3C/svg%3E"></figure>
           <h3 class="wp-block-heading">Hur göra: Innan du köper</h3>
@@ -90,8 +93,8 @@
         </div>
       </div>
 
-      <h2 class="wp-block-heading">Bostadsrätt</h2>
-      <div class="wp-block-group sg-kortrad">
+      <h2 class="wp-block-heading alignwide">Bostadsrätt</h2>
+      <div class="wp-block-group alignwide sg-kortrad">
         <div class="wp-block-group sg-kort">
           <figure class="wp-block-image"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%231f6f9a'/%3E%3Ctext x='600' y='335' font-family='sans-serif' font-size='56' fill='white' text-anchor='middle'%3EBild 1200 x 630%3C/text%3E%3C/svg%3E"></figure>
           <h3 class="wp-block-heading">Hur göra: Läs årsredovisningen</h3>
@@ -106,8 +109,8 @@
         </div>
       </div>
 
-      <h2 class="wp-block-heading">Läs också</h2>
-      <div class="wp-block-group sg-kortrad">
+      <h2 class="wp-block-heading alignwide">Läs också</h2>
+      <div class="wp-block-group alignwide sg-kortrad">
         <div class="wp-block-group sg-kort">
           <figure class="wp-block-image"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%23325567'/%3E%3Ctext x='600' y='335' font-family='sans-serif' font-size='56' fill='white' text-anchor='middle'%3EBild 1200 x 630%3C/text%3E%3C/svg%3E"></figure>
           <h3 class="wp-block-heading">Hyra eller äga?</h3>

@@ -23,6 +23,7 @@ borja-har/        flikrad och kort för Börja här-sidorna, inget verktyg
 apps-script/      skript som tar emot resultat och sparar dem i ett Google-ark
 tests/            tester som gäller flera verktyg eller pluginen
 publicering/      bygger zip-filen till WordPress
+testmiljo/        startar en WordPress på den egna datorn med pluginen
 .github/workflows/zip.yml   bygger zipen när en release publiceras
 ```
 
@@ -250,7 +251,8 @@ Småspararguiden:
 1. Inledningen, som vanliga stycken.
 2. "Börja här: flikrad". Det är kortkoden `[borja_har_flikar]`.
 3. Ett "Börja här: avsnitt med två kort" per avsnitt: en rubrik på nivå 2 och
-   under den en grupp med klassen `sg-kortrad`, som håller korten.
+   under den en grupp med klassen `sg-kortrad`, som håller korten. Båda är
+   breda block.
 4. Fler kort i ett avsnitt läggs till med "Börja här: kort", en grupp med
    klassen `sg-kort` som håller en bild, en rubrik på nivå 3 och text.
 
@@ -273,8 +275,17 @@ redigeraren, behåller det.
 tills den når fönstrets överkant och stannar där. Det fungerar bara så länge
 flikraden ligger direkt i sidans innehåll, inte inuti en grupp eller kolumn,
 och inget element ovanför den har `overflow` satt. På mobil ligger flikarna
-två i bredd, från 600 pixlar på en rad. Korten ligger två i bredd där det
-finns plats, och kortets första bild beskärs till 1200 × 630.
+två i bredd, från 600 pixlar på en rad från vänster, där en flik blir högst
+220 pixlar bred. Korten ligger ett i bredd på mobil och två från 600 pixlar,
+aldrig fler, och kortets första bild beskärs till 1200 × 630.
+
+Bredden bestämmer temat, inte pluginen (DECISIONS.md 56). Flikraden,
+avsnittsrubrikerna och kortraderna har WordPress klass för breda block,
+`alignwide`, och blir så breda som temat säger att ett brett block är, 1340
+pixlar i Twenty Twenty-Five. Inledningen är vanliga stycken i textkolumnen,
+645 pixlar. En kortrad eller rubrik görs smal igen med justeringen i
+redigerarens verktygsfält, och flikraden med
+`[borja_har_flikar bredd="smal"]`.
 
 Kortkoden länkar stilmallen själv, i stället för att köa den som verktygen
 gör. En köad stilmall skrivs ut i sidfoten, och då ritas korten först utan
@@ -285,6 +296,28 @@ exempeltexter i samma element och klasser som mönstren ger.
 
 Tester: `borja-har/flikar.test.js`. `tests/kortkoder.test.js` kontrollerar att
 kortkoden, mönstrens klasser och stilmallen hör ihop.
+
+## Testmiljö på den egna datorn (`testmiljo/`)
+
+`node testmiljo/starta.js` startar en WordPress på
+http://127.0.0.1:9400 med pluginen från repot (DECISIONS.md 57). Den är
+WordPress Playground, som körs i Node och varken behöver PHP eller en databas
+installerad. Första starten installerar Playground i `testmiljo/node_modules`.
+Den stängs med Ctrl+C, och då är sajten och allt som ändrats i den borta.
+
+Repots mapp monteras som `wp-content/plugins/smaspararguiden-verktyg`, så en
+ändrad fil syns vid nästa sidladdning. `blueprint.json` loggar in som admin,
+byter till Twenty Twenty-Five, som sajten har, aktiverar pluginen och kör
+`testsida.php`, som bygger sidan `/borja-har-test/` av pluginens egna mönster.
+PHP-varningar visas på sidan.
+
+Testmiljön har inte sajtens innehåll, temaanpassningar, Hummingbird eller
+andra tillägg. Den visar att pluginen laddar, att mönstren fungerar i
+redigeraren och hur en sida beter sig i temat utan anpassningar.
+
+`testmiljo/package.json` låser Playgrounds version, och `bottleneck`, som den
+versionen behöver men inte själv installerar. Mappen har ingen `visning.js`
+och följer därför inte med i zipen. Tester: `tests/testmiljo.test.js`.
 
 ## Texter från WordPress
 

@@ -807,3 +807,48 @@ Det ligger i samma plugin som räknesnurrorna, i en egen mapp, av samma skäl
 som i 49: en plugin är en uppladdning och en sak att hålla reda på. Mappen
 har ingen beräkning och är inget verktyg i den mening som 40 avser, men
 laddar liksom verktygen inget från en annan mapp.
+
+## 56. Börja här: temats breda yta och högst två kort i bredd (2026-12-18)
+
+Första versionen (55) låg i textkolumnen, 645 pixlar. Två kort i bredd blev
+då cirka 310 pixlar var, med korta textrader och höga kort, och på en stor
+skärm en smal remsa mitt på sidan. Sajtens webbansvarig hade i ett eget
+utkast använt sidans breda yta och föredrog den.
+
+Flikraden, avsnittsrubrikerna och kortraderna är nu breda block. Bredden
+skrivs inte in i pluginen: blocken får WordPress egen klass `alignwide`, och
+temat avgör hur brett det är. Byter sajten tema eller ändrar temats bredd
+följer sidorna med. Inledningen ligger kvar i textkolumnen, eftersom långa
+rader är svåra att läsa.
+
+Korten ligger högst två i bredd, också på den breda ytan. Andreas valde det:
+fler i bredd gör sidan svårare att läsa av. På mobil ligger de ett i bredd,
+som förut.
+
+Med temats 1340 pixlar blir ett kort cirka 650 pixlar brett och bilden överst
+cirka 340 pixlar hög. Om det visar sig för stort med riktiga bilder är nästa
+steg ett tak för kortradens bredd.
+
+## 57. Pluginen provas i WordPress Playground på den egna datorn (2026-12-18)
+
+Testmiljön aibot försvann när kontot hos det gamla webbhotellet avslutades,
+och det finns ingen ny. Pluginen laddas upp till sajten av Andreas eller
+sajtens webbansvarig (38), så utan testmiljö gick en ändring inte att prova i
+WordPress förrän den låg på den riktiga sajten, där ett PHP-fel tar ner alla
+sidor (50).
+
+`testmiljo/starta.js` startar därför WordPress Playground, WordPress eget
+verktyg för en tillfällig WordPress, med pluginen från repot. Det kostar
+inget, kräver bara Node, som repot redan behöver för testerna, och låter
+Andreas prova och ändra själv utan att vänta på någon annan. Local och Studio
+valdes bort för att de är program att installera och hålla efter, och en
+kopia av sajten behövs inte för det pluginen gör.
+
+Det här ersätter inte en testmiljö med sajtens innehåll, tema, cache och
+övriga tillägg. Det som bara syns där, till exempel hur sidan ser ut med
+sajtens färger eller hur Hummingbird hanterar filerna, kontrolleras på sajten
+efter uppladdning.
+
+Playground är låst till en version i `testmiljo/package.json`. Version 3.1.71
+gick inte att starta som den var: den saknade paketet `bottleneck`, som
+därför står som ett eget beroende.

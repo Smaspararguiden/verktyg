@@ -145,6 +145,10 @@ add_shortcode('isk_depa_raknesnurra', 'sgv_isk_depa_raknesnurra');
  * [borja_har_flikar flikar="Bolån|Köpa bostad"] gives the tabs shorter texts
  * than their headings, one per heading in order.
  *
+ * The row is as wide as the theme's wide blocks, like the cards from the
+ * patterns below (DECISIONS.md 56). [borja_har_flikar bredd="smal"] keeps it
+ * in the text column, for a page whose cards are there.
+ *
  * The stylesheet is linked here and not enqueued: an enqueued one is printed
  * in the footer, and the cards would be drawn without it first.
  *
@@ -152,11 +156,14 @@ add_shortcode('isk_depa_raknesnurra', 'sgv_isk_depa_raknesnurra');
  */
 function sgv_borja_har_flikar($atts = []): string
 {
-    $atts = shortcode_atts(['flikar' => ''], $atts, 'borja_har_flikar');
+    $atts = shortcode_atts(['flikar' => '', 'bredd' => 'bred'], $atts, 'borja_har_flikar');
+    // alignwide is WordPress's own class for a wide block: the theme decides
+    // how wide that is.
+    $klass = $atts['bredd'] === 'smal' ? 'sg-borjahar' : 'sg-borjahar alignwide';
     $ver = sgv_version('borja-har');
     $bas = plugins_url('borja-har/', __FILE__);
     return '<link rel="stylesheet" href="' . esc_url($bas . 'stil.css?ver=' . $ver) . '">'
-        . '<nav class="sg-borjahar" aria-label="Avsnitt på sidan" data-flikar="'
+        . '<nav class="' . $klass . '" aria-label="Avsnitt på sidan" data-flikar="'
         . esc_attr($atts['flikar']) . '"></nav>'
         . '<script type="module" src="' . esc_url($bas . 'visning.js?ver=' . $ver) . '"></script>';
 }
@@ -200,11 +207,13 @@ add_action('init', function (): void {
         'title' => 'Börja här: avsnitt med två kort',
         'description' => 'En avsnittsrubrik, som blir en flik, och två kort under den.',
         'categories' => ['smaspararguiden'],
-        'content' => '<!-- wp:heading -->' . "\n"
-            . '<h2 class="wp-block-heading">Avsnittets rubrik</h2>' . "\n"
+        // Heading and cards are wide blocks, so they line up with each other
+        // and with the tab row.
+        'content' => '<!-- wp:heading {"align":"wide"} -->' . "\n"
+            . '<h2 class="wp-block-heading alignwide">Avsnittets rubrik</h2>' . "\n"
             . '<!-- /wp:heading -->' . "\n\n"
-            . '<!-- wp:group {"className":"sg-kortrad","layout":{"type":"default"}} -->' . "\n"
-            . '<div class="wp-block-group sg-kortrad">' . sgv_borja_har_kort() . "\n\n"
+            . '<!-- wp:group {"align":"wide","className":"sg-kortrad","layout":{"type":"default"}} -->' . "\n"
+            . '<div class="wp-block-group alignwide sg-kortrad">' . sgv_borja_har_kort() . "\n\n"
             . sgv_borja_har_kort() . '</div>' . "\n"
             . '<!-- /wp:group -->',
     ]);

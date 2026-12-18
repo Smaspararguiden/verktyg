@@ -23,6 +23,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   padding: 8px 0;
+  box-sizing: border-box;
   /* Opaque, so the page does not show through the row once it sticks. */
   background: var(--wp--preset--color--base, #fff);
 }
@@ -49,17 +50,23 @@
 .sg-borjahar a:hover, .sg-borjahar a:focus-visible { border-color: var(--accent); }
 .sg-borjahar a[aria-current] { background: var(--mork); border-color: var(--mork); color: #fff; }
 
-/* Wide windows: all tabs in one row. */
+/* Wide windows: all tabs in one row, from the left. They share the row
+   equally, but a tab does not grow past 220px when the row is wide. */
 @media (min-width: 600px) {
-  .sg-borjahar { grid-template-columns: repeat(var(--antal, 4), minmax(0, 1fr)); }
+  .sg-borjahar { display: flex; flex-wrap: wrap; }
+  .sg-borjahar a { flex: 1 1 0; max-width: 220px; }
 }
 
-/* A row of cards: two beside each other where there is room, otherwise one
-   under the other. */
+/* A row of cards: one under the other on a phone, otherwise two beside each
+   other and never more (DECISIONS.md 56). How wide the row is, the page
+   decides: the text column, or the theme's wide width for a wide block. */
 .sg-kortrad {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+@media (min-width: 600px) {
+  .sg-kortrad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .sg-kortrad > .sg-kort { margin-block: 0; }
 

@@ -31,7 +31,6 @@ function byggFlikrad(rad) {
     rubriker.map((h) => ({ text: h.textContent, id: h.id })),
     tolkaEtiketter(rad.dataset.flikar),
   );
-  rad.style.setProperty("--antal", String(flikar.length));
   const lankar = flikar.map((flik, i) => {
     rubriker[i].id = flik.id;
     const lank = document.createElement("a");

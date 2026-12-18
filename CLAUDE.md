@@ -91,6 +91,11 @@ installs a second copy (`docs/DECISIONS.md` 50). To check a zip locally, run
 After the upload the site's cache has to be cleared; `~/.claude/CLAUDE.md`
 says how.
 
+There is no staging site. To try the plugin in a real WordPress, run
+`node testmiljo/starta.js` (`docs/DECISIONS.md` 57): WordPress Playground on
+this computer, with the plugin from the repo and the site's theme, but
+without the site's content, cache and other plugins.
+
 ## Privacy
 
 Nothing a visitor types (salary, pension capital, age) may leave the browser
