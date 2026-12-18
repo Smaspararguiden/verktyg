@@ -26,8 +26,9 @@ visar en förhandsvisning.
 node testmiljo/starta.js
 ```
 
-startar en tillfällig WordPress med pluginen på http://127.0.0.1:9400.
-Se `docs/ARCHITECTURE.md`, avsnittet "Testmiljö på den egna datorn".
+startar en WordPress med pluginen på http://127.0.0.1:9400. Sidor och bilder
+som läggs in där ligger kvar till nästa start. `--borja-om` börjar om från en
+ny sajt. Se `docs/ARCHITECTURE.md`, avsnittet "Testmiljö på den egna datorn".
 
 ## Tester
 

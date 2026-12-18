@@ -852,3 +852,23 @@ efter uppladdning.
 Playground är låst till en version i `testmiljo/package.json`. Version 3.1.71
 gick inte att starta som den var: den saknade paketet `bottleneck`, som
 därför står som ett eget beroende.
+
+## 58. Testsajten sparas i en mapp på datorn mellan starterna (2026-12-18)
+
+Ändrar 57 på en punkt: testsajten var borta varje gång den stängdes. Det
+räckte för att prova att en ny version laddar, men inte för att bygga en sida
+med riktiga bilder och texter och fortsätta på den efter nästa kodändring.
+Andreas förlorade en sådan sida när testsajten startades om.
+
+`testmiljo/starta.js` startar nu Playground med dess kommando `start`, som
+sparar sajten i `~/.wordpress-playground/sites/`. Sidor, bilder och
+inställningar ligger kvar mellan starterna, och pluginens kod läses som förut
+från repot. `--borja-om` kastar den sparade sajten och `--tom` ger en sajt
+som inte sparas, som i 57.
+
+Det provades den 18 december 2026: en sida och en bild som lades in fanns
+kvar efter omstart, omstarten tog några sekunder mot över en minut för en ny
+sajt, och en sida laddade på cirka två sekunder i båda lägena.
+
+Sajten sparas per mapp som skriptet startas från. En session i en egen
+arbetskopia får därför en egen testsajt och rör inte Andreas.
