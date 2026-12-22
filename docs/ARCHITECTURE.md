@@ -274,9 +274,12 @@ redigeraren, behåller det.
 `stil.css` gör flikraden klistrad (`position: sticky`): den följer med sidan
 tills den når fönstrets överkant och stannar där. Det fungerar bara så länge
 flikraden ligger direkt i sidans innehåll, inte inuti en grupp eller kolumn,
-och inget element ovanför den har `overflow` satt. På mobil ligger flikarna
-två i bredd, från 600 pixlar på en rad från vänster, där en flik blir högst
-220 pixlar bred. Korten ligger ett i bredd på mobil och två från 600 pixlar,
+och inget element ovanför den har `overflow` satt. På mobil är flikarna en
+enda rad som sveps i sidled (DECISIONS.md 59): en flik är så bred som sin
+text, högst fyra femtedelar av raden, och `visning.js` flyttar raden så att
+den markerade fliken syns; `radRullning()` i `flikar.js` räknar ut hur
+långt. Från 600 pixlar ligger alla flikar på en rad från vänster, där en
+flik blir högst 220 pixlar bred. Korten ligger ett i bredd på mobil och två från 600 pixlar,
 aldrig fler, och kortets första bild beskärs till 1200 × 630.
 
 Bredden bestämmer temat, inte pluginen (DECISIONS.md 56). Flikraden,

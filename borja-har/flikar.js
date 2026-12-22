@@ -50,3 +50,12 @@ export function aktivFlik(toppar, grans) {
   });
   return aktiv;
 }
+
+// How far a tab row that is swiped sideways is scrolled to show a tab in its
+// middle. `vanster` and `bredd` are the tab's left edge and width inside the
+// row, `radBredd` the visible width and `radInnehall` the width of all tabs.
+// Never before the first tab or past the last; 0 when all tabs fit.
+export function radRullning(vanster, bredd, radBredd, radInnehall) {
+  const mitt = vanster + bredd / 2 - radBredd / 2;
+  return Math.max(0, Math.min(mitt, radInnehall - radBredd));
+}

@@ -14,19 +14,27 @@
 
 /* The tab row. Sticky from where it stands: it scrolls with the page until it
    reaches the top of the window and then stays there. For someone logged in,
-   WordPress's admin bar is above it. */
+   WordPress's admin bar is above it.
+
+   On a phone the tabs are one row that is swiped sideways (DECISIONS.md 59):
+   the row keeps its height however many sections the page has. A tab is as
+   wide as its text, up to four fifths of the row, where the text breaks into
+   two lines: so a part of the next tab always shows that there are more. */
 .sg-borjahar {
   position: sticky;
   top: var(--wp-admin--admin-bar--height, 0px);
   z-index: 20;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   gap: 6px;
   padding: 8px 0;
   box-sizing: border-box;
   /* Opaque, so the page does not show through the row once it sticks. */
   background: var(--wp--preset--color--base, #fff);
 }
+.sg-borjahar::-webkit-scrollbar { display: none; }
 .sg-borjahar:empty, .sg-borjahar[hidden] { display: none; }
 .sg-borjahar.fast { box-shadow: 0 8px 8px -8px rgba(11, 46, 91, 0.35); }
 
@@ -34,9 +42,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 6px 10px;
+  max-width: 80%;
+  padding: 6px 14px;
   border: 2px solid transparent;
   border-radius: 8px;
   background: var(--yta);
@@ -53,8 +63,8 @@
 /* Wide windows: all tabs in one row, from the left. They share the row
    equally, but a tab does not grow past 220px when the row is wide. */
 @media (min-width: 600px) {
-  .sg-borjahar { display: flex; flex-wrap: wrap; }
-  .sg-borjahar a { flex: 1 1 0; max-width: 220px; }
+  .sg-borjahar { flex-wrap: wrap; overflow: visible; }
+  .sg-borjahar a { flex: 1 1 0; max-width: 220px; padding: 6px 10px; }
 }
 
 /* A row of cards: one under the other on a phone, otherwise two beside each
