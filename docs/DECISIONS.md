@@ -872,3 +872,25 @@ sajt, och en sida laddade på cirka två sekunder i båda lägena.
 
 Sajten sparas per mapp som skriptet startas från. En session i en egen
 arbetskopia får därför en egen testsajt och rör inte Andreas.
+
+## 59. Börja här: flikraden är en rad som sveps i sidled på mobil (2026-12-22)
+
+Ändrar 55 på en punkt: på mobil låg flikarna två i bredd, rad under rad.
+Det var byggt för tre eller fyra avsnitt, som i förslaget från våren 2026.
+Pensionssidan har sju. Då blev flikraden fyra rader, och när den låg fast
+överst täckte den 40 procent av en mobilskärm.
+
+På mobil är flikarna nu en enda rad som sveps i sidled. Raden är lika hög
+hur många avsnitt sidan än har: 7 till 9 procent av skärmen med sju flikar.
+En flik blir högst fyra femtedelar av raden bred, och en längre text bryts
+på två rader. Därför syns alltid en bit av nästa flik, och det är den som
+visar att det finns fler. Raden flyttar sig själv så att den markerade
+fliken syns. Den flyttas i ett hopp: en mjuk rullning av raden avbröt i
+Chrome sidans egen mjuka rullning till avsnittet.
+
+Från 600 pixlar är flikraden som förut.
+
+Samtidigt rättades ett fel för den som är inloggad: WordPress håller redan
+adminfältets höjd fri överst vid rullning, och flikraden räknade den en gång
+till. Rubriken stannade då för långt ner, och fliken före den klickade blev
+markerad. Besökare, som inte har något adminfält, märkte inget.

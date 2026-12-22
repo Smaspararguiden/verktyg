@@ -7,7 +7,7 @@
 // On the site the plugin adds ?ver= to this file's address; passing it on
 // makes one upload change every address at once.
 const versionsfraga = new URL(import.meta.url).search;
-const { aktivFlik, flikarFran, tolkaEtiketter } = await import(`./flikar.js${versionsfraga}`);
+const { aktivFlik, flikarFran, radRullning, tolkaEtiketter } = await import(`./flikar.js${versionsfraga}`);
 
 // Air between the tab row and the heading a tab scrolls to, in pixels.
 const LUFT = 12;
@@ -44,10 +44,31 @@ function byggFlikrad(rad) {
   // someone logged in and 0 for everyone else.
   const fastTopp = () => parseFloat(getComputedStyle(rad).top) || 0;
 
-  // A heading scrolled to must stop below the row, not under it.
+  // A heading scrolled to must stop below the row, not under it. What the
+  // page already keeps free at the top is taken off: for someone logged in,
+  // WordPress sets a scroll padding of the admin bar's height, and counting
+  // it twice stops the heading too far down for its tab to be marked.
   const sattMarginal = () => {
-    const marginal = `${fastTopp() + rad.offsetHeight + LUFT}px`;
+    const sidansLuft = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const marginal = `${Math.max(0, fastTopp() + rad.offsetHeight + LUFT - sidansLuft)}px`;
     for (const h of rubriker) h.style.scrollMarginTop = marginal;
+  };
+
+  const lugn = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // On a phone the row is swiped sideways: the marked tab is brought to its
+  // middle, so the visitor sees where on the page they are. The row itself
+  // is scrolled, never the page, and in one jump: a smooth scroll of the row
+  // stops the page's own smooth scroll to a section in Chrome.
+  const visaIRaden = (index) => {
+    if (rad.scrollWidth <= rad.clientWidth) return;
+    const lank = lankar[index];
+    const vanster = lank ? lank.offsetLeft : 0;
+    const bredd = lank ? lank.offsetWidth : 0;
+    rad.scrollTo({
+      left: lank ? radRullning(vanster, bredd, rad.clientWidth, rad.scrollWidth) : 0,
+      behavior: "instant",
+    });
   };
 
   let aktiv = -1;
@@ -58,6 +79,7 @@ function byggFlikrad(rad) {
       if (i === index) lank.setAttribute("aria-current", "true");
       else lank.removeAttribute("aria-current");
     });
+    visaIRaden(index);
   };
 
   // After a click the clicked tab stays marked while the page scrolls past
@@ -72,7 +94,6 @@ function byggFlikrad(rad) {
     markera(aktivFlik(rubriker.map((h) => h.getBoundingClientRect().top), grans));
   };
 
-  const lugn = window.matchMedia("(prefers-reduced-motion: reduce)");
   lankar.forEach((lank, i) => {
     lank.addEventListener("click", (handelse) => {
       handelse.preventDefault();

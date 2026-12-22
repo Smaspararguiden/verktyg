@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aktivFlik, ankare, flikarFran, tolkaEtiketter } from "./flikar.js";
+import { aktivFlik, ankare, flikarFran, radRullning, tolkaEtiketter } from "./flikar.js";
 
 test("tolkaEtiketter: en etikett per streck, tom text ger inga", () => {
   assert.deepEqual(tolkaEtiketter("Bolån | Köpa bostad|Bostadsrätt"), ["Bolån", "Köpa bostad", "Bostadsrätt"]);
@@ -47,4 +47,13 @@ test("aktivFlik: sista avsnittet vars rubrik har passerat gränsen", () => {
   assert.equal(aktivFlik([-500, 90, 1500], 100), 1);
   assert.equal(aktivFlik([-2000, -1400, -800], 100), 2);
   assert.equal(aktivFlik([], 100), -1);
+});
+
+test("radRullning: fliken hamnar mitt i raden, men aldrig utanför radens ändar", () => {
+  // Seven tabs of 150 with a gap of 6 in a row 315 wide: 1086 in all.
+  assert.equal(radRullning(0, 150, 315, 1086), 0);
+  assert.equal(radRullning(468, 150, 315, 1086), 385.5);
+  assert.equal(radRullning(936, 150, 315, 1086), 771);
+  // All tabs fit: nothing to scroll.
+  assert.equal(radRullning(200, 100, 600, 400), 0);
 });
